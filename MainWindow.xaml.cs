@@ -23,5 +23,16 @@ public sealed partial class MainWindow : Window
 
         // Navigate the root frame to the main page on startup.
         RootFrame.Navigate(typeof(MainPage));
+        if (RootFrame.Content is MainPage mainPage)
+        {
+            mainPage.ConfigureAttachmentPicker(AppWindow.Id);
+        }
+        Activated += (_, args) =>
+        {
+            if (RootFrame.Content is MainPage page)
+            {
+                page.SetWindowActive(args.WindowActivationState != WindowActivationState.Deactivated);
+            }
+        };
     }
 }

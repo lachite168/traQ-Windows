@@ -1,0 +1,27 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace TraQ.Windows.Traq;
+
+internal sealed record SignInRequest(string Name, string Password);
+internal sealed record WriteMessageRequest(
+    string Content, bool Embed,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Nonce = null);
+internal sealed record AddStampRequest(int Count);
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(SignInRequest))]
+[JsonSerializable(typeof(WriteMessageRequest))]
+[JsonSerializable(typeof(AddStampRequest))]
+[JsonSerializable(typeof(User))]
+[JsonSerializable(typeof(User[]))]
+[JsonSerializable(typeof(ChannelCatalog))]
+[JsonSerializable(typeof(DirectChannel))]
+[JsonSerializable(typeof(UnreadChannel[]))]
+[JsonSerializable(typeof(Stamp[]))]
+[JsonSerializable(typeof(Message))]
+[JsonSerializable(typeof(Message[]))]
+[JsonSerializable(typeof(SearchResults))]
+[JsonSerializable(typeof(TraqFile))]
+[JsonSerializable(typeof(FileEmbed))]
+internal partial class TraqJsonContext : JsonSerializerContext;

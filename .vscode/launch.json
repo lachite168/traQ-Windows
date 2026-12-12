@@ -4,7 +4,18 @@
 		{
 			"type": "winapp",
 			"request": "launch",
-			"name": "traQ-Windows (WinUI 3)",
+			"name": "traQ-Windows (ローカル開発)",
+			"input": "${workspaceFolder}/traQ-Windows.csproj",
+			"debuggerType": "coreclr",
+			"properties": {
+				"WindowsPackageType": "None",
+				"WindowsAppSDKSelfContained": "true"
+			}
+		},
+		{
+			"type": "winapp",
+			"request": "launch",
+			"name": "traQ-Windows (MSIX)",
 			"input": "${workspaceFolder}/traQ-Windows.csproj",
 			"debuggerType": "coreclr"
 		}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="TraQ.Windows.Views.ChannelSidebar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Padding="10"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1" CornerRadius="8">
+        <Grid RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="ChannelFilter" PlaceholderText="チャンネルを絞り込み"
+                         TextChanged="ChannelFilter_TextChanged" />
+                <Button Grid.Column="1" Click="NewDm_Click" AutomationProperties.Name="新しい DM"
+                        ToolTipService.ToolTip="新しい DM">
+                    <FontIcon FontSize="16" Glyph="&#xE710;" />
+                </Button>
+            </Grid>
+            <CheckBox x:Name="UnreadOnly" Grid.Row="1" Content="未読のみ"
+                      Checked="UnreadFilter_Changed" Unchecked="UnreadFilter_Changed" />
+            <TreeView x:Name="ChannelTree" Grid.Row="2" SelectionChanged="ChannelTree_SelectionChanged"
+                      SelectionMode="Single" />
+        </Grid>
+    </Border>
+</UserControl>

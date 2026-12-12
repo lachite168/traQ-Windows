@@ -1,23 +1,56 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="TraQ.Windows.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
-
-    <!--
-        This is the main content area of your application.
-        Add your UI elements here — for example, controls, layouts, and data-bound views.
-        Use 'dotnet new winui-page' to create additional pages and navigate to them via
-        the Frame in MainWindow (RootFrame).
-    -->
+    xmlns:views="using:TraQ.Windows.Views"
+    Unloaded="Page_Unloaded">
     <Grid>
-        <TextBlock
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Style="{StaticResource TitleTextBlockStyle}"
-            Text="traQ-Windows" />
+        <views:SignInPane x:Name="SignInView" />
+
+        <Grid x:Name="Workspace" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Padding="12,8" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton x:Name="SidebarButton" IsChecked="True" Click="Sidebar_Click"
+                              AutomationProperties.Name="チャンネル一覧" ToolTipService.ToolTip="チャンネル一覧">
+                    <FontIcon FontSize="16" Glyph="&#xE700;" />
+                </ToggleButton>
+                <AutoSuggestBox x:Name="MessageSearch" Grid.Column="1" VerticalAlignment="Center"
+                                MaxWidth="520" HorizontalAlignment="Stretch"
+                                PlaceholderText="メッセージを検索" QueryIcon="Find"
+                                QuerySubmitted="MessageSearch_QuerySubmitted" />
+                <TextBlock x:Name="ConnectionText" Grid.Column="2" VerticalAlignment="Center"
+                           Style="{StaticResource CaptionTextBlockStyle}" />
+                <Button x:Name="AccountButton" Grid.Column="3" AutomationProperties.Name="アカウント">
+                    <PersonPicture x:Name="AccountPicture" Width="25" Height="25" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="ログアウト" Click="SignOut_Click" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="12,0,12,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SidebarColumn" Width="280" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <views:ChannelSidebar x:Name="Sidebar" Margin="0,0,10,0" />
+
+                <views:ConversationPane x:Name="ConversationView" Grid.Column="1" />
+            </Grid>
+            <InfoBar x:Name="WorkspaceNotice" Grid.Row="2" Margin="12,0,12,8" />
+        </Grid>
     </Grid>
 </Page>
