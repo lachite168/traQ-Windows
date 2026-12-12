@@ -27,22 +27,9 @@ public sealed partial class ChannelSidebar : UserControl
     internal void SetUnread(IReadOnlyDictionary<Guid, UnreadChannel> unread)
     {
         _unread = unread;
-        if (UnreadOnly.IsChecked == true)
-        {
-            Rebuild();
-            return;
-        }
-
-        var filtered = Filter.Length != 0;
-        foreach (var (node, conversation) in _nodes)
-        {
-            var label = filtered && !conversation.IsDirect ? conversation.Path : conversation.Name;
-            var text = Label(conversation, label);
-            if (!Equals(node.Content, text))
-            {
-                node.Content = text;
-            }
-        }
+        // Realized TreeView items cache the node's display content. Rebuild the labels
+        // while retaining the expanded branches and selected conversation.
+        Rebuild();
     }
 
     internal void Select(Conversation? conversation)
