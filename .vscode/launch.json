@@ -1,0 +1,12 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "winapp",
+			"request": "launch",
+			"name": "traQ-Windows (WinUI 3)",
+			"input": "${workspaceFolder}/traQ-Windows.csproj",
+			"debuggerType": "coreclr"
+		}
+	]
+}

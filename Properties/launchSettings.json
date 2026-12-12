@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "traQ-Windows (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "traQ-Windows (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
