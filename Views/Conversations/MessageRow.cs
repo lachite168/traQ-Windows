@@ -1,15 +1,18 @@
 using Microsoft.UI.Xaml;
 using TraQ.Windows.Traq;
+using WinRT;
 
 namespace TraQ.Windows.Views;
 
-public sealed record MessageReaction(Guid MessageId, Guid StampId, string Name, int Count, bool IsOwn, bool CanReact)
+[GeneratedBindableCustomProperty]
+public sealed partial record MessageReaction(Guid MessageId, Guid StampId, string Name, int Count, bool IsOwn, bool CanReact)
 {
     public string Label => $":{Name}:  {Count}";
     public string ActionLabel => IsOwn ? $":{Name}: を外す ({Count})" : $":{Name}: を押す ({Count})";
 }
 
-public sealed class MessageRow
+[GeneratedBindableCustomProperty]
+public sealed partial class MessageRow
 {
     internal Message Data { get; }
     internal IReadOnlyList<FileReference> Files { get; }

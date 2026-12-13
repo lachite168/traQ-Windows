@@ -156,7 +156,7 @@ public sealed partial class MainPage
         _pendingMessages.Clear();
         _drafts.Clear();
         _attachments.Clear();
-        AccountPicture.ClearValue(PersonPicture.ProfilePictureProperty);
+        UserIcon.Unbind(AccountPicture);
         _icons.Clear();
         _stamps.Clear();
         _users.Clear();

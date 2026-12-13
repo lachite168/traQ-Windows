@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="TraQ.Windows.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -21,49 +21,87 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ToggleButton x:Name="SidebarButton" IsChecked="True" Click="Sidebar_Click"
-                              AutomationProperties.Name="チャンネル一覧" ToolTipService.ToolTip="チャンネル一覧">
+                <ToggleButton
+                    x:Name="SidebarButton"
+                    AutomationProperties.Name="チャンネル一覧"
+                    Click="Sidebar_Click"
+                    IsChecked="True"
+                    ToolTipService.ToolTip="チャンネル一覧">
                     <FontIcon FontSize="16" Glyph="&#xE700;" />
                 </ToggleButton>
-                <AutoSuggestBox x:Name="MessageSearch" Grid.Column="1" VerticalAlignment="Center"
-                                MaxWidth="520" HorizontalAlignment="Stretch"
-                                PlaceholderText="メッセージを検索" QueryIcon="Find"
-                                QuerySubmitted="MessageSearch_QuerySubmitted" />
-                <TextBlock x:Name="ConnectionText" Grid.Column="2" VerticalAlignment="Center"
-                           Style="{StaticResource CaptionTextBlockStyle}" />
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3">
-                    <Button x:Name="AccountButton" Style="{StaticResource ProfileIconButtonStyle}"
-                            Click="AccountProfile_Click" VerticalAlignment="Center"
-                            AutomationProperties.Name="自分のプロフィールを表示">
-                        <PersonPicture x:Name="AccountPicture" Width="28" Height="28" />
+                <AutoSuggestBox
+                    x:Name="MessageSearch"
+                    Grid.Column="1"
+                    MaxWidth="520"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    PlaceholderText="メッセージを検索"
+                    QueryIcon="Find"
+                    QuerySubmitted="MessageSearch_QuerySubmitted" />
+                <TextBlock
+                    x:Name="ConnectionText"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource CaptionTextBlockStyle}" />
+                <StackPanel
+                    Grid.Column="3"
+                    Orientation="Horizontal"
+                    Spacing="3">
+                    <Button
+                        x:Name="AccountButton"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="自分のプロフィールを表示"
+                        Click="AccountProfile_Click"
+                        Style="{StaticResource ProfileIconButtonStyle}">
+                        <PersonPicture
+                            x:Name="AccountPicture"
+                            Width="28"
+                            Height="28" />
                     </Button>
                     <DropDownButton AutomationProperties.Name="アカウントメニュー">
                         <DropDownButton.Flyout>
                             <MenuFlyout>
-                                <MenuFlyoutItem Text="ログアウト" Click="SignOut_Click" />
+                                <MenuFlyoutItem Click="SignOut_Click" Text="ログアウト" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1" Margin="12,0,12,8">
+            <Grid
+                x:Name="WorkspaceBody"
+                Grid.Row="1"
+                Margin="12,0,12,8"
+                SizeChanged="WorkspaceBody_SizeChanged">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="SidebarColumn" Width="280" />
+                    <ColumnDefinition x:Name="SplitterColumn" Width="10" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <views:ChannelSidebar x:Name="Sidebar" Margin="0,0,10,0" />
+                <views:ChannelSidebar x:Name="Sidebar" />
+                <views:SidebarSplitter
+                    x:Name="SidebarResizeHandle"
+                    Grid.Column="1"
+                    AutomationProperties.Name="サイドバーの幅を調整" />
 
-                <SplitView x:Name="ConversationLayout" Grid.Column="1" PanePlacement="Right"
-                           OpenPaneLength="284" DisplayMode="Overlay" SizeChanged="ConversationLayout_SizeChanged"
-                           PaneClosed="ConversationLayout_PaneClosed">
+                <SplitView
+                    x:Name="ConversationLayout"
+                    Grid.Column="2"
+                    DisplayMode="Overlay"
+                    OpenPaneLength="284"
+                    PaneClosed="ConversationLayout_PaneClosed"
+                    PanePlacement="Right"
+                    SizeChanged="ConversationLayout_SizeChanged">
                     <SplitView.Pane>
                         <views:ChannelDetailsPane x:Name="ChannelDetails" />
                     </SplitView.Pane>
                     <views:ConversationPane x:Name="ConversationView" />
                 </SplitView>
             </Grid>
-            <InfoBar x:Name="WorkspaceNotice" Grid.Row="2" Margin="12,0,12,8" />
+            <InfoBar
+                x:Name="WorkspaceNotice"
+                Grid.Row="2"
+                Margin="12,0,12,8" />
         </Grid>
     </Grid>
 </Page>

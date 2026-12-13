@@ -1,12 +1,14 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TraQ.Windows.Traq;
+using WinRT;
 
 namespace TraQ.Windows.Views;
 
 internal enum SidebarTab { Home, Channels, Activity, Users, Clips }
 
-public sealed record ChannelTreeLabel(string Text, string AutomationId, string? DisplayName = null,
+[GeneratedBindableCustomProperty]
+public sealed partial record ChannelTreeLabel(string Text, string AutomationId, string? DisplayName = null,
     UserIcon? Icon = null, string Detail = "", Guid? UserId = null)
 {
     public Visibility IconVisibility => DisplayName is null ? Visibility.Collapsed : Visibility.Visible;

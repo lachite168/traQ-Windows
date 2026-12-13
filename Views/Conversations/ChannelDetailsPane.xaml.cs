@@ -1,17 +1,21 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TraQ.Windows.Traq;
+using WinRT;
 
 namespace TraQ.Windows.Views;
 
-public sealed record ChannelViewerRow(Guid Id, string Name, string State, UserIcon? Icon)
+[GeneratedBindableCustomProperty]
+public sealed partial record ChannelViewerRow(Guid Id, string Name, string State, UserIcon? Icon)
 {
     public string ProfileLabel => $"{Name} のプロフィールを表示";
 }
 
-public sealed record ChannelChildRow(Guid Id, string Label);
+[GeneratedBindableCustomProperty]
+public sealed partial record ChannelChildRow(Guid Id, string Label);
 
-public sealed class ChannelPinRow
+[GeneratedBindableCustomProperty]
+public sealed partial class ChannelPinRow
 {
     internal Message Message { get; }
     public string Author { get; }

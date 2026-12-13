@@ -150,21 +150,6 @@ public sealed partial class MainPage
         }
     }
 
-    private async Task RefreshAsync()
-    {
-        if (_client is { } client && _timeline is { } timeline)
-        {
-            if (!timeline.Ready || timeline.Historical)
-            {
-                await OpenConversationAsync(timeline.Conversation, reopen: true);
-            }
-            else
-            {
-                await RefreshTimelineAsync(client, timeline, manual: true);
-            }
-        }
-    }
-
     private async Task RefreshTimelineAsync(TraqClient client, Timeline timeline, bool manual)
     {
         if (timeline.IsLoading || timeline.Historical)

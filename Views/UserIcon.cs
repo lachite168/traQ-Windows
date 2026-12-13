@@ -1,15 +1,17 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media.Imaging;
 using TraQ.Windows.Traq;
+using WinRT;
 
 namespace TraQ.Windows.Views;
 
-public sealed class UserIcon : INotifyPropertyChanged
+[GeneratedBindableCustomProperty]
+public sealed partial class UserIcon : INotifyPropertyChanged
 {
+    private static readonly ConditionalWeakTable<PersonPicture, Action> Unbinders = [];
     private readonly TraqClient _client;
     private readonly Guid _id;
     private readonly CancellationToken _session;
@@ -38,13 +40,40 @@ public sealed class UserIcon : INotifyPropertyChanged
         }
     }
 
-    internal void Bind(PersonPicture picture) =>
-        picture.SetBinding(PersonPicture.ProfilePictureProperty, new Binding
+    internal void Bind(PersonPicture picture)
+    {
+        Unbind(picture);
+        var current = Image;
+        if (current is not null)
         {
-            Source = this,
-            Path = new PropertyPath(nameof(Image)),
-            Mode = BindingMode.OneWay
-        });
+            picture.ProfilePicture = current;
+            return;
+        }
+
+        var weakPicture = new WeakReference<PersonPicture>(picture);
+        PropertyChangedEventHandler? handler = null;
+        handler = (_, _) =>
+        {
+            PropertyChanged -= handler;
+            if (weakPicture.TryGetTarget(out var target))
+            {
+                Unbinders.Remove(target);
+                target.ProfilePicture = _image;
+            }
+        };
+        PropertyChanged += handler;
+        Unbinders.Add(picture, () => PropertyChanged -= handler);
+    }
+
+    internal static void Unbind(PersonPicture picture)
+    {
+        if (Unbinders.TryGetValue(picture, out var unbind))
+        {
+            Unbinders.Remove(picture);
+            unbind();
+        }
+        picture.ClearValue(PersonPicture.ProfilePictureProperty);
+    }
 
     private async Task LoadAsync()
     {

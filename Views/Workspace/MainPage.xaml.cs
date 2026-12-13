@@ -35,6 +35,10 @@ public sealed partial class MainPage : Page
     private bool _searching;
     private bool _pickingFile;
     private bool _pageClosed;
+    private const double MinSidebarWidth = 260;
+    private const double MaxSidebarWidth = 560;
+    private const double MinConversationWidth = 320;
+    private double _sidebarWidth = 280;
     private AttachmentPicker? _attachmentPicker;
 
     public MainPage()
@@ -44,6 +48,7 @@ public sealed partial class MainPage : Page
         _syncTimer.Tick += SyncTimer_Tick;
         _eventTimer.Tick += EventTimer_Tick;
         Sidebar.GetUserIcon = GetUserIcon;
+        SidebarResizeHandle.DragDelta += SidebarResizeHandle_DragDelta;
         SignInView.SignInRequested += async () => await SignInAsync();
         Sidebar.ConversationInvoked += async conversation => await OpenConversationAsync(conversation);
         Sidebar.MessageInvoked += async message => await OpenSidebarMessageAsync(message);
@@ -52,7 +57,6 @@ public sealed partial class MainPage : Page
         Sidebar.CreateFolderRequested += async () => await CreateClipFolderAsync();
         Sidebar.ProfileRequested += async id => await ShowUserProfileAsync(id);
         ConversationView.SendRequested += async () => await SendAsync();
-        ConversationView.RefreshRequested += async () => await RefreshAsync();
         ConversationView.OlderRequested += async () => await LoadOlderAsync();
         ConversationView.LatestRequested += async () => await GoToLatestAsync();
         ConversationView.OpenWebRequested += async () => await OpenWebAsync();
@@ -63,7 +67,6 @@ public sealed partial class MainPage : Page
         ConversationView.ReactionRequested += async reaction => await ToggleReactionAsync(reaction);
         ConversationView.DetailsRequested += SetDetailsOpen;
         ConversationView.ProfileRequested += async id => await ShowUserProfileAsync(id);
-        ConversationView.QallRequested += async () => await RefreshQallAsync();
         ConversationView.FavoriteRequested += async starred => await SetChannelPreferenceAsync(starred, null);
         ConversationView.SubscriptionRequested += async level => await SetChannelPreferenceAsync(null, level);
         ChannelDetails.CloseRequested += () => SetDetailsOpen(false);
@@ -90,7 +93,36 @@ public sealed partial class MainPage : Page
     {
         var shown = SidebarButton.IsChecked == true;
         Sidebar.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        SidebarColumn.Width = new GridLength(shown ? 280 : 0);
+        SidebarResizeHandle.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        SidebarColumn.Width = new GridLength(shown ? ClampSidebarWidth(_sidebarWidth) : 0);
+        SplitterColumn.Width = new GridLength(shown ? 10 : 0);
+    }
+
+    private void SidebarResizeHandle_DragDelta(double delta)
+    {
+        if (SidebarButton.IsChecked != true)
+        {
+            return;
+        }
+
+        _sidebarWidth = ClampSidebarWidth(_sidebarWidth + delta);
+        SidebarColumn.Width = new GridLength(_sidebarWidth);
+    }
+
+    private void WorkspaceBody_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (SidebarButton.IsChecked == true)
+        {
+            SidebarColumn.Width = new GridLength(ClampSidebarWidth(_sidebarWidth));
+        }
+    }
+
+    private double ClampSidebarWidth(double width)
+    {
+        var availableMax = WorkspaceBody.ActualWidth > 0
+            ? Math.Max(MinSidebarWidth, Math.Min(MaxSidebarWidth, WorkspaceBody.ActualWidth - MinConversationWidth))
+            : MaxSidebarWidth;
+        return Math.Clamp(width, MinSidebarWidth, availableMax);
     }
 
     private void UpdateWatchedChannel() =>
