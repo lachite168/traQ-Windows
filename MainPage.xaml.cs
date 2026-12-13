@@ -55,6 +55,13 @@ public sealed partial class MainPage : Page
         ConversationView.AttachRequested += async () => await AttachAsync();
         ConversationView.RemoveAttachmentRequested += RemoveAttachment;
         ConversationView.MessageMenuRequested += ShowMessageMenu;
+        ConversationView.AddReactionRequested += async row => await AddReactionAsync(row);
+        ConversationView.ReactionRequested += async reaction => await ToggleReactionAsync(reaction);
+        ConversationView.DetailsRequested += SetDetailsOpen;
+        ChannelDetails.CloseRequested += () => SetDetailsOpen(false);
+        ChannelDetails.RefreshRequested += async () => await RefreshChannelDetailsAsync();
+        ChannelDetails.ChildRequested += async id => await OpenDetailChildAsync(id);
+        ChannelDetails.PinRequested += async message => await OpenDetailPinAsync(message);
     }
 
     internal void SetWindowActive(bool active)
@@ -222,6 +229,8 @@ public sealed partial class MainPage : Page
         _unread.Clear();
         Sidebar.Reset();
         ConversationView.Reset();
+        _detailsPreference = null;
+        ApplyDetailsLayout();
         MessageSearch.Text = "";
         WorkspaceNotice.IsOpen = false;
         Workspace.Visibility = Visibility.Collapsed;
@@ -259,7 +268,8 @@ public sealed partial class MainPage : Page
         return icon;
     }
 
-    private MessageRow Row(Message message) => new(message, _users, _stamps, GetUserIcon(message.UserId));
+    private MessageRow Row(Message message) => new(message, _users, _stamps, GetUserIcon(message.UserId), _me?.Id,
+        _timeline is { Conversation.Archived: false });
     private void Notice(string message, InfoBarSeverity severity = InfoBarSeverity.Error)
     {
         WorkspaceNotice.Severity = severity;

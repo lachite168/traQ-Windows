@@ -11,6 +11,8 @@ internal sealed record Channel(Guid Id, Guid? ParentId, string Name, string Topi
 internal sealed record DirectChannel(Guid Id, Guid UserId);
 internal sealed record ChannelCatalog([property: JsonPropertyName("public")] Channel[] Public, DirectChannel[]? Dm);
 internal sealed record UnreadChannel(Guid ChannelId, int Count, bool Noticeable);
+internal sealed record ChannelViewer(Guid UserId, string State);
+internal sealed record ChannelPin(DateTimeOffset PinnedAt, Message Message);
 internal sealed record MessageStamp(Guid UserId, Guid StampId, int Count);
 internal sealed record Stamp(Guid Id, string Name);
 internal sealed record TraqFile(Guid Id, string Name);

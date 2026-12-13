@@ -18,6 +18,8 @@ internal sealed record AddStampRequest(int Count);
 [JsonSerializable(typeof(ChannelCatalog))]
 [JsonSerializable(typeof(DirectChannel))]
 [JsonSerializable(typeof(UnreadChannel[]))]
+[JsonSerializable(typeof(ChannelViewer[]))]
+[JsonSerializable(typeof(ChannelPin[]))]
 [JsonSerializable(typeof(Stamp[]))]
 [JsonSerializable(typeof(Message))]
 [JsonSerializable(typeof(Message[]))]

@@ -48,7 +48,14 @@
                 </Grid.ColumnDefinitions>
                 <views:ChannelSidebar x:Name="Sidebar" Margin="0,0,10,0" />
 
-                <views:ConversationPane x:Name="ConversationView" Grid.Column="1" />
+                <SplitView x:Name="ConversationLayout" Grid.Column="1" PanePlacement="Right"
+                           OpenPaneLength="284" DisplayMode="Overlay" SizeChanged="ConversationLayout_SizeChanged"
+                           PaneClosed="ConversationLayout_PaneClosed">
+                    <SplitView.Pane>
+                        <views:ChannelDetailsPane x:Name="ChannelDetails" />
+                    </SplitView.Pane>
+                    <views:ConversationPane x:Name="ConversationView" />
+                </SplitView>
             </Grid>
             <InfoBar x:Name="WorkspaceNotice" Grid.Row="2" Margin="12,0,12,8" />
         </Grid>

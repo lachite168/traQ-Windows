@@ -23,7 +23,10 @@ public sealed partial class ConversationPane : UserControl
     internal event Action? OpenWebRequested;
     internal event Action? AttachRequested;
     internal event Action? RemoveAttachmentRequested;
+    internal event Action<bool>? DetailsRequested;
     internal event Action<Button, MessageRow>? MessageMenuRequested;
+    internal event Action<MessageRow>? AddReactionRequested;
+    internal event Action<MessageReaction>? ReactionRequested;
 
     public ConversationPane() => InitializeComponent();
 
@@ -33,7 +36,7 @@ public sealed partial class ConversationPane : UserControl
         set => Composer.Text = value;
     }
 
-    internal void Show(Timeline timeline, string draft)
+    internal void Show(Timeline timeline, string draft, UserIcon? peerIcon)
     {
         _timeline = timeline;
         var conversation = timeline.Conversation;
@@ -42,6 +45,14 @@ public sealed partial class ConversationPane : UserControl
         ConversationTitle.Text = conversation.IsDirect ? conversation.Name : conversation.Path;
         ConversationTopic.Text = conversation.Topic;
         ConversationTopic.Visibility = string.IsNullOrWhiteSpace(conversation.Topic) ? Visibility.Collapsed : Visibility.Visible;
+        PeerPicture.ClearValue(PersonPicture.ProfilePictureProperty);
+        PeerPicture.Visibility = conversation.IsDirect ? Visibility.Visible : Visibility.Collapsed;
+        if (conversation.IsDirect)
+        {
+            PeerPicture.DisplayName = conversation.Name;
+            peerIcon?.Bind(PeerPicture);
+        }
+        ChannelDetailsButton.Visibility = conversation.IsDirect ? Visibility.Collapsed : Visibility.Visible;
         ConversationView.Visibility = Visibility.Visible;
         NoConversation.Visibility = Visibility.Collapsed;
         OpenWebButton.Visibility = conversation.IsDirect ? Visibility.Collapsed : Visibility.Visible;
@@ -54,6 +65,7 @@ public sealed partial class ConversationPane : UserControl
         _timeline = null;
         _attachment = null;
         MessageList.ItemsSource = null;
+        PeerPicture.ClearValue(PersonPicture.ProfilePictureProperty);
         Draft = "";
         ConversationView.Visibility = Visibility.Collapsed;
         NoConversation.Visibility = Visibility.Visible;
@@ -61,6 +73,8 @@ public sealed partial class ConversationPane : UserControl
     }
 
     internal void SetLoadingError() => TimelineHint.Text = "履歴を読み込めませんでした。";
+
+    internal void SetDetailsOpen(bool open) => ChannelDetailsButton.IsChecked = open;
 
     internal void SetAttachment(string? label)
     {
@@ -160,6 +174,23 @@ public sealed partial class ConversationPane : UserControl
     private void OpenWeb_Click(object sender, RoutedEventArgs e) => OpenWebRequested?.Invoke();
     private void Attach_Click(object sender, RoutedEventArgs e) => AttachRequested?.Invoke();
     private void RemoveAttachment_Click(object sender, RoutedEventArgs e) => RemoveAttachmentRequested?.Invoke();
+    private void Details_Click(object sender, RoutedEventArgs e) => DetailsRequested?.Invoke(ChannelDetailsButton.IsChecked == true);
+
+    private void AddReaction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: MessageRow row })
+        {
+            AddReactionRequested?.Invoke(row);
+        }
+    }
+
+    private void Reaction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: MessageReaction reaction })
+        {
+            ReactionRequested?.Invoke(reaction);
+        }
+    }
 
     private void MessageMenu_Click(object sender, RoutedEventArgs e)
     {

@@ -22,14 +22,23 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2">
-                        <TextBlock x:Name="ConversationTitle" TextTrimming="CharacterEllipsis"
-                                   Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock x:Name="ConversationTopic" TextTrimming="CharacterEllipsis"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Style="{StaticResource CaptionTextBlockStyle}" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <PersonPicture x:Name="PeerPicture" Width="32" Height="32"
+                                       VerticalAlignment="Center" Visibility="Collapsed" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock x:Name="ConversationTitle" TextTrimming="CharacterEllipsis"
+                                       Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock x:Name="ConversationTopic" TextTrimming="CharacterEllipsis"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Style="{StaticResource CaptionTextBlockStyle}" />
+                        </StackPanel>
+                    </Grid>
                     <Button x:Name="OpenWebButton" Grid.Column="1" Click="OpenWeb_Click"
                             AutomationProperties.Name="Web で開く" ToolTipService.ToolTip="Web で開く">
                         <FontIcon FontSize="16" Glyph="&#xE8A7;" />
@@ -38,6 +47,10 @@
                             AutomationProperties.Name="更新" ToolTipService.ToolTip="更新">
                         <FontIcon FontSize="16" Glyph="&#xE72C;" />
                     </Button>
+                    <ToggleButton x:Name="ChannelDetailsButton" Grid.Column="3" Click="Details_Click"
+                                  AutomationProperties.Name="チャンネル情報" ToolTipService.ToolTip="チャンネル情報">
+                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                    </ToggleButton>
                 </Grid>
 
                 <Grid Grid.Row="1">
@@ -82,17 +95,43 @@
                                             <TextBlock Text="{x:Bind Time}" VerticalAlignment="Center"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                        Style="{StaticResource CaptionTextBlockStyle}" />
+                                            <FontIcon Glyph="&#xE718;" FontSize="12" Visibility="{x:Bind PinVisibility}"
+                                                      ToolTipService.ToolTip="ピン留め"
+                                                      AutomationProperties.Name="ピン留め" />
                                         </StackPanel>
                                         <TextBlock Text="{x:Bind Body}" IsTextSelectionEnabled="True"
                                                    TextWrapping="Wrap" />
-                                        <TextBlock Text="{x:Bind Reactions}" Visibility="{x:Bind ReactionVisibility}"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   TextWrapping="Wrap" />
+                                        <ScrollViewer Visibility="{x:Bind ReactionVisibility}" VerticalScrollMode="Disabled"
+                                                      HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{x:Bind Reactions}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="local:MessageReaction">
+                                                        <Button Content="{x:Bind Label}" Click="Reaction_Click"
+                                                                IsEnabled="{x:Bind CanReact}"
+                                                                AutomationProperties.Name="{x:Bind ActionLabel}"
+                                                                ToolTipService.ToolTip="{x:Bind ActionLabel}"
+                                                                Padding="7,2" MinHeight="25" FontSize="12" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
                                     </StackPanel>
-                                    <Button Grid.Column="2" VerticalAlignment="Top" Click="MessageMenu_Click"
-                                            AutomationProperties.Name="メッセージの操作">
-                                        <FontIcon FontSize="14" Glyph="&#xE712;" />
-                                    </Button>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Spacing="4">
+                                        <Button Click="AddReaction_Click" IsEnabled="{x:Bind CanReact}"
+                                                AutomationProperties.Name="スタンプを追加"
+                                                ToolTipService.ToolTip="スタンプを追加">
+                                            <FontIcon FontSize="14" Glyph="&#xE899;" />
+                                        </Button>
+                                        <Button Click="MessageMenu_Click" AutomationProperties.Name="メッセージの操作"
+                                                ToolTipService.ToolTip="メッセージの操作">
+                                            <FontIcon FontSize="14" Glyph="&#xE712;" />
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>

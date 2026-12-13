@@ -58,6 +58,10 @@ internal sealed class TraqClient : IDisposable
         GetAsync<DirectChannel>($"users/{user}/dm-channel", token);
     public Task<UnreadChannel[]> GetUnreadAsync(CancellationToken token) =>
         GetAsync<UnreadChannel[]>("users/me/unread", token);
+    public Task<ChannelViewer[]> GetChannelViewersAsync(Guid id, CancellationToken token) =>
+        GetAsync<ChannelViewer[]>($"channels/{id}/viewers", token);
+    public Task<ChannelPin[]> GetChannelPinsAsync(Guid id, CancellationToken token) =>
+        GetAsync<ChannelPin[]>($"channels/{id}/pins", token);
     public Task<Stamp[]> GetStampsAsync(CancellationToken token) => GetAsync<Stamp[]>("stamps", token);
     public Task<TraqFile> GetFileAsync(Guid id, CancellationToken token) => GetAsync<TraqFile>($"files/{id}/meta", token);
     public Task<Message> GetMessageAsync(Guid id, CancellationToken token) =>

@@ -26,13 +26,19 @@
                     <FontIcon FontSize="16" Glyph="&#xE710;" />
                 </Button>
             </Grid>
-            <CheckBox x:Name="UnreadOnly" Grid.Row="1" Content="未読のみ"
-                      Checked="UnreadFilter_Changed" Unchecked="UnreadFilter_Changed" />
+            <SelectorBar x:Name="ChannelMode" Grid.Row="1" SelectionChanged="ChannelMode_SelectionChanged"
+                         AutomationProperties.Name="会話一覧の表示">
+                <SelectorBarItem x:Name="AllTab" Text="すべて" IsSelected="True" />
+                <SelectorBarItem x:Name="PublicTab" Text="公開" />
+                <SelectorBarItem x:Name="DirectTab" Text="DM" />
+                <SelectorBarItem x:Name="UnreadTab" Text="未読" />
+            </SelectorBar>
             <TreeView x:Name="ChannelTree" Grid.Row="2" SelectionChanged="ChannelTree_SelectionChanged"
                       SelectionMode="Single">
                 <TreeView.ItemTemplate>
                     <DataTemplate x:DataType="TreeViewNode">
-                        <TreeViewItem AutomationProperties.Name="{x:Bind ((local:ChannelTreeLabel)Content).Text}">
+                        <TreeViewItem AutomationProperties.Name="{x:Bind ((local:ChannelTreeLabel)Content).Text}"
+                                      AutomationProperties.AutomationId="{x:Bind ((local:ChannelTreeLabel)Content).AutomationId}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PersonPicture Width="22" Height="22"
                                                Visibility="{x:Bind ((local:ChannelTreeLabel)Content).IconVisibility}"
@@ -45,6 +51,9 @@
                     </DataTemplate>
                 </TreeView.ItemTemplate>
             </TreeView>
+            <TextBlock x:Name="EmptyLabel" Grid.Row="2" Margin="8,12" Visibility="Collapsed"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                       IsHitTestVisible="False" />
         </Grid>
     </Border>
 </UserControl>

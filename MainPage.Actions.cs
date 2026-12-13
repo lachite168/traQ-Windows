@@ -223,8 +223,14 @@ public sealed partial class MainPage
         if (!timeline.Conversation.Archived)
         {
             AddAction(message.Pinned ? "ピン留めを解除" : "ピン留め", async () =>
+            {
                 await ChangeMessageAsync(client, timeline, message.Id,
-                    token => client.SetPinnedAsync(message.Id, !message.Pinned, token), "ピン留めを更新できませんでした。"));
+                    token => client.SetPinnedAsync(message.Id, !message.Pinned, token), "ピン留めを更新できませんでした。");
+                if (IsCurrent(client, timeline))
+                {
+                    await RefreshChannelDetailsAsync();
+                }
+            });
             AddAction("スタンプを追加", async () => await AddStampAsync(client, timeline, message));
             foreach (var stamp in (message.Stamps ?? []).Where(stamp => stamp.UserId == _me?.Id)
                          .Select(stamp => stamp.StampId).Distinct())
@@ -277,6 +283,25 @@ public sealed partial class MainPage
         if (selected is not null)
         {
             await SetStampAsync(client, timeline, message.Id, selected.Id, add: true);
+        }
+    }
+
+    private async Task AddReactionAsync(MessageRow row)
+    {
+        if (_client is { } client && _timeline is { Conversation.Archived: false } timeline
+            && timeline.ChannelId == row.Data.ChannelId)
+        {
+            await AddStampAsync(client, timeline, row.Data);
+        }
+    }
+
+    private async Task ToggleReactionAsync(MessageReaction reaction)
+    {
+        if (_client is { } client && _timeline is { Conversation.Archived: false } timeline
+            && timeline.Rows.FirstOrDefault(row => row.Data.Id == reaction.MessageId) is { } current)
+        {
+            var isOwn = (current.Data.Stamps ?? []).Any(stamp => stamp.StampId == reaction.StampId && stamp.UserId == _me?.Id);
+            await SetStampAsync(client, timeline, reaction.MessageId, reaction.StampId, add: !isOwn);
         }
     }
 
@@ -336,7 +361,12 @@ public sealed partial class MainPage
         }
         else if (await TryGetEventMessageAsync(client, timeline, id) is { } updated && IsCurrent(client, timeline))
         {
+            var follow = ConversationView.IsAtEnd();
             timeline.Upsert(Row(updated));
+            if (follow)
+            {
+                ConversationView.ScrollToEnd(timeline);
+            }
         }
         else if (IsCurrent(client, timeline))
         {

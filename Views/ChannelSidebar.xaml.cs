@@ -4,7 +4,7 @@ using TraQ.Windows.Traq;
 
 namespace TraQ.Windows.Views;
 
-public sealed record ChannelTreeLabel(string Text, string? DisplayName = null, UserIcon? Icon = null)
+public sealed record ChannelTreeLabel(string Text, string AutomationId, string? DisplayName = null, UserIcon? Icon = null)
 {
     public Visibility IconVisibility => DisplayName is null ? Visibility.Collapsed : Visibility.Visible;
 }
@@ -12,10 +12,14 @@ public sealed record ChannelTreeLabel(string Text, string? DisplayName = null, U
 public sealed partial class ChannelSidebar : UserControl
 {
     private readonly Dictionary<TreeViewNode, Conversation> _nodes = [];
+    private readonly HashSet<Guid> _expandedChannels = [];
+    private readonly HashSet<Guid> _knownRootChannels = [];
     private ChannelDirectory? _directory;
     private IReadOnlyDictionary<Guid, UnreadChannel> _unread = new Dictionary<Guid, UnreadChannel>();
     private Conversation? _selected;
     private TreeViewNode? _directRoot;
+    private bool _directExpanded = true;
+    private bool _showingHierarchy;
     private bool _settingSelection;
 
     internal event Action<Conversation>? ConversationInvoked;
@@ -58,76 +62,120 @@ public sealed partial class ChannelSidebar : UserControl
         _selected = null;
         _unread = new Dictionary<Guid, UnreadChannel>();
         SetDirectory(null);
+        _expandedChannels.Clear();
+        _knownRootChannels.Clear();
+        _directExpanded = true;
         ChannelFilter.Text = "";
-        UnreadOnly.IsChecked = false;
+        ChannelMode.SelectedItem = AllTab;
     }
 
     private string Filter => ChannelFilter.Text.Trim().TrimStart('#', '@');
 
     private void Rebuild()
     {
-        if (ChannelTree is null || ChannelFilter is null || UnreadOnly is null)
+        if (ChannelTree is null || ChannelFilter is null || ChannelMode is null || EmptyLabel is null)
         {
             return;
         }
 
-        var expanded = _nodes.Where(pair => pair.Key.IsExpanded).Select(pair => pair.Value.Key).ToHashSet();
-        var initial = _nodes.Count == 0;
-        var directExpanded = _directRoot?.IsExpanded ?? true;
+        if (_showingHierarchy)
+        {
+            _expandedChannels.Clear();
+            _expandedChannels.UnionWith(_nodes.Where(pair => !pair.Value.IsDirect && pair.Key.IsExpanded)
+                .Select(pair => pair.Value.Key));
+        }
+        _directExpanded = _directRoot?.IsExpanded ?? _directExpanded;
         _nodes.Clear();
         ChannelTree.RootNodes.Clear();
         _directRoot = null;
-        if (_directory is null)
+        _showingHierarchy = false;
+        EmptyLabel.Visibility = Visibility.Collapsed;
+        UnreadTab.Text = _unread.Count == 0 ? "未読" : $"未読 {_unread.Count}";
+        if (_directory is not { } directory)
         {
             return;
         }
 
         var filter = Filter;
-        var filtered = filter.Length > 0 || UnreadOnly.IsChecked == true;
-        _directRoot = new TreeViewNode
+        var mode = ChannelMode.SelectedItem;
+        var unreadOnly = mode == UnreadTab;
+        var filtered = filter.Length > 0 || unreadOnly;
+        if (mode != PublicTab)
         {
-            Content = new ChannelTreeLabel("ダイレクトメッセージ"),
-            IsExpanded = directExpanded
-        };
-        foreach (var conversation in _directory.Direct.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase))
-        {
-            if (Matches(conversation, filter))
+            var direct = directory.Direct.Where(item => Matches(item, filter, unreadOnly))
+                .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase);
+            if (mode == DirectTab)
             {
-                _directRoot.Children.Add(MakeNode(conversation, conversation.Name, expanded));
+                foreach (var conversation in direct)
+                {
+                    ChannelTree.RootNodes.Add(MakeNode(conversation, conversation.Name));
+                }
+            }
+            else
+            {
+                _directRoot = new TreeViewNode
+                {
+                    Content = new ChannelTreeLabel("ダイレクトメッセージ", "DirectChannelGroup"),
+                    IsExpanded = filtered || _directExpanded
+                };
+                foreach (var conversation in direct)
+                {
+                    _directRoot.Children.Add(MakeNode(conversation, conversation.Name));
+                }
+                if (_directRoot.Children.Count > 0)
+                {
+                    ChannelTree.RootNodes.Add(_directRoot);
+                }
+                if (filtered)
+                {
+                    _directRoot = null;
+                }
             }
         }
-        ChannelTree.RootNodes.Add(_directRoot);
 
-        var channels = _directory.Public.OrderBy(channel => channel.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+        if (mode != DirectTab)
+        {
+            AddPublicChannels(directory.Public, filter, filtered, unreadOnly);
+        }
+        if (_nodes.Count == 0)
+        {
+            EmptyLabel.Text = filter.Length > 0 ? "一致する会話がありません。"
+                : unreadOnly ? "未読の会話はありません。" : "表示する会話はありません。";
+            EmptyLabel.Visibility = Visibility.Visible;
+        }
+        Select(_selected);
+    }
+
+    private void AddPublicChannels(IEnumerable<Conversation> publicChannels, string filter, bool filtered, bool unreadOnly)
+    {
+        var channels = publicChannels.OrderBy(channel => channel.Name, StringComparer.OrdinalIgnoreCase).ToArray();
         if (filtered)
         {
-            foreach (var conversation in channels.Where(item => Matches(item, filter))
+            foreach (var conversation in channels.Where(item => Matches(item, filter, unreadOnly))
                          .OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase))
             {
-                ChannelTree.RootNodes.Add(MakeNode(conversation, conversation.Path, expanded));
+                ChannelTree.RootNodes.Add(MakeNode(conversation, conversation.Path));
             }
-        }
-        else
-        {
-            var nodes = channels.ToDictionary(item => item.Key, item => MakeNode(item, item.Name, expanded));
-            var byId = channels.ToDictionary(item => item.Key);
-            foreach (var conversation in channels)
-            {
-                var node = nodes[conversation.Key];
-                if (conversation.ParentId is Guid parent && nodes.TryGetValue(parent, out var parentNode)
-                    && !ParentChainContains(byId, conversation.Key, parent))
-                {
-                    parentNode.Children.Add(node);
-                }
-                else
-                {
-                    node.IsExpanded |= initial;
-                    ChannelTree.RootNodes.Add(node);
-                }
-            }
+            return;
         }
 
-        Select(_selected);
+        _showingHierarchy = true;
+        var nodes = channels.ToDictionary(item => item.Key, item => MakeNode(item, item.Name));
+        var byId = channels.ToDictionary(item => item.Key);
+        foreach (var conversation in channels)
+        {
+            var node = nodes[conversation.Key];
+            if (conversation.ParentId is Guid parent && nodes.TryGetValue(parent, out var parentNode)
+                && !ParentChainContains(byId, conversation.Key, parent))
+            {
+                parentNode.Children.Add(node);
+            }
+            else
+            {
+                node.IsExpanded |= _knownRootChannels.Add(conversation.Key);
+                ChannelTree.RootNodes.Add(node);
+            }
+        }
     }
 
     private static bool ParentChainContains(Dictionary<Guid, Conversation> channels, Guid id, Guid parent)
@@ -149,20 +197,20 @@ public sealed partial class ChannelSidebar : UserControl
         return true;
     }
 
-    private bool Matches(Conversation item, string filter) =>
-        (UnreadOnly.IsChecked != true || (item.ChannelId is Guid id && _unread.ContainsKey(id)))
+    private bool Matches(Conversation item, string filter, bool unreadOnly) =>
+        (!unreadOnly || (item.ChannelId is Guid id && _unread.ContainsKey(id)))
         && (filter.Length == 0 || item.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
             || item.Path.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
 
-    private TreeViewNode MakeNode(Conversation conversation, string label, HashSet<Guid> expanded)
+    private TreeViewNode MakeNode(Conversation conversation, string label)
     {
         var text = Label(conversation, label);
         var node = new TreeViewNode
         {
             Content = conversation.IsDirect
-                ? new ChannelTreeLabel(text, conversation.Name, GetUserIcon?.Invoke(conversation.Key))
-                : new ChannelTreeLabel(text),
-            IsExpanded = expanded.Contains(conversation.Key)
+                ? new ChannelTreeLabel(text, $"Direct-{conversation.Key}", conversation.Name, GetUserIcon?.Invoke(conversation.Key))
+                : new ChannelTreeLabel(text, $"Channel-{conversation.Key}"),
+            IsExpanded = !conversation.IsDirect && _expandedChannels.Contains(conversation.Key)
         };
         _nodes.Add(node, conversation);
         return node;
@@ -186,6 +234,6 @@ public sealed partial class ChannelSidebar : UserControl
     }
 
     private void ChannelFilter_TextChanged(object sender, TextChangedEventArgs e) => Rebuild();
-    private void UnreadFilter_Changed(object sender, RoutedEventArgs e) => Rebuild();
+    private void ChannelMode_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args) => Rebuild();
     private void NewDm_Click(object sender, RoutedEventArgs e) => NewDirectRequested?.Invoke();
 }

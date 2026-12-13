@@ -30,11 +30,13 @@ public sealed partial class MainPage
         _timeline = timeline;
         _pendingMessages.Clear();
         Sidebar.Select(conversation);
-        ConversationView.Show(timeline, _drafts.GetValueOrDefault(conversation.Key) ?? "");
+        ConversationView.Show(timeline, _drafts.GetValueOrDefault(conversation.Key) ?? "",
+            conversation.IsDirect ? GetUserIcon(conversation.Key) : null);
         ConversationView.SetAttachment(_attachments.GetValueOrDefault(conversation.Key)?.Label);
         WorkspaceNotice.IsOpen = false;
         ConversationView.UpdateState(_sending);
         UpdateWatchedChannel();
+        ShowChannelDetails();
 
         try
         {
@@ -343,7 +345,7 @@ public sealed partial class MainPage
     {
         if (_client is { } client && _session is { } session)
         {
-            await SyncAsync(client, session.Token);
+            await Task.WhenAll(SyncAsync(client, session.Token), RefreshChannelDetailsAsync());
         }
     }
 
@@ -416,6 +418,10 @@ public sealed partial class MainPage
                 }
                 _directory = new ChannelDirectory(channels.Result, _users);
                 Sidebar.SetDirectory(_directory);
+                if (_timeline is { Conversation.IsDirect: false } open)
+                {
+                    UpdateChannelDetailsHeader(open.Conversation);
+                }
             }
         }
         catch (Exception ex) when (IsRequestFailure(ex))
