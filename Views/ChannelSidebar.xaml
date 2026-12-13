@@ -2,7 +2,8 @@
 <UserControl
     x:Class="TraQ.Windows.Views.ChannelSidebar"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TraQ.Windows.Views">
     <Border Padding="10"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -28,7 +29,22 @@
             <CheckBox x:Name="UnreadOnly" Grid.Row="1" Content="未読のみ"
                       Checked="UnreadFilter_Changed" Unchecked="UnreadFilter_Changed" />
             <TreeView x:Name="ChannelTree" Grid.Row="2" SelectionChanged="ChannelTree_SelectionChanged"
-                      SelectionMode="Single" />
+                      SelectionMode="Single">
+                <TreeView.ItemTemplate>
+                    <DataTemplate x:DataType="TreeViewNode">
+                        <TreeViewItem AutomationProperties.Name="{x:Bind ((local:ChannelTreeLabel)Content).Text}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PersonPicture Width="22" Height="22"
+                                               Visibility="{x:Bind ((local:ChannelTreeLabel)Content).IconVisibility}"
+                                               DisplayName="{x:Bind ((local:ChannelTreeLabel)Content).DisplayName}"
+                                               ProfilePicture="{x:Bind ((local:ChannelTreeLabel)Content).Icon.Image, Mode=OneWay}" />
+                                <TextBlock Text="{x:Bind ((local:ChannelTreeLabel)Content).Text}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </TreeViewItem>
+                    </DataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
         </Grid>
     </Border>
 </UserControl>

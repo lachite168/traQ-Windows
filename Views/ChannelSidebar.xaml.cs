@@ -4,6 +4,11 @@ using TraQ.Windows.Traq;
 
 namespace TraQ.Windows.Views;
 
+public sealed record ChannelTreeLabel(string Text, string? DisplayName = null, UserIcon? Icon = null)
+{
+    public Visibility IconVisibility => DisplayName is null ? Visibility.Collapsed : Visibility.Visible;
+}
+
 public sealed partial class ChannelSidebar : UserControl
 {
     private readonly Dictionary<TreeViewNode, Conversation> _nodes = [];
@@ -15,6 +20,7 @@ public sealed partial class ChannelSidebar : UserControl
 
     internal event Action<Conversation>? ConversationInvoked;
     internal event Action? NewDirectRequested;
+    internal Func<Guid, UserIcon?>? GetUserIcon { get; set; }
 
     public ChannelSidebar() => InitializeComponent();
 
@@ -78,7 +84,11 @@ public sealed partial class ChannelSidebar : UserControl
 
         var filter = Filter;
         var filtered = filter.Length > 0 || UnreadOnly.IsChecked == true;
-        _directRoot = new TreeViewNode { Content = "ダイレクトメッセージ", IsExpanded = directExpanded };
+        _directRoot = new TreeViewNode
+        {
+            Content = new ChannelTreeLabel("ダイレクトメッセージ"),
+            IsExpanded = directExpanded
+        };
         foreach (var conversation in _directory.Direct.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             if (Matches(conversation, filter))
@@ -146,7 +156,14 @@ public sealed partial class ChannelSidebar : UserControl
 
     private TreeViewNode MakeNode(Conversation conversation, string label, HashSet<Guid> expanded)
     {
-        var node = new TreeViewNode { Content = Label(conversation, label), IsExpanded = expanded.Contains(conversation.Key) };
+        var text = Label(conversation, label);
+        var node = new TreeViewNode
+        {
+            Content = conversation.IsDirect
+                ? new ChannelTreeLabel(text, conversation.Name, GetUserIcon?.Invoke(conversation.Key))
+                : new ChannelTreeLabel(text),
+            IsExpanded = expanded.Contains(conversation.Key)
+        };
         _nodes.Add(node, conversation);
         return node;
     }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
@@ -61,6 +62,16 @@ internal sealed class TraqClient : IDisposable
     public Task<TraqFile> GetFileAsync(Guid id, CancellationToken token) => GetAsync<TraqFile>($"files/{id}/meta", token);
     public Task<Message> GetMessageAsync(Guid id, CancellationToken token) =>
         GetAsync<Message>($"messages/{id}", token);
+
+    public async Task<byte[]> GetUserIconAsync(Guid id, CancellationToken token)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var response = await SendRequestAsync(HttpMethod.Get, $"users/{id}/icon", body: null,
+            timeout.Token, HttpCompletionOption.ResponseHeadersRead);
+        await response.Content.LoadIntoBufferAsync(8 * 1024 * 1024, timeout.Token);
+        return await response.Content.ReadAsByteArrayAsync(timeout.Token);
+    }
 
     public async Task<MessagePage> GetMessagesAsync(
         Guid conversationId, bool direct, HistoryCursor? cursor, CancellationToken token)
@@ -167,7 +178,13 @@ internal sealed class TraqClient : IDisposable
         await response.Content.ReadFromJsonAsync(JsonType<T>(), token)
         ?? throw new JsonException("traQ response is empty.");
 
-    private static JsonContent Json<T>(T value) => JsonContent.Create(value, JsonType<T>());
+    private static ByteArrayContent Json<T>(T value)
+    {
+        // traQ requires Content-Length on message writes. JsonContent streams with an unknown length.
+        var body = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(value, JsonType<T>()));
+        body.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+        return body;
+    }
 
     private static JsonTypeInfo<T> JsonType<T>() =>
         (JsonTypeInfo<T>)(TraqJsonContext.Default.GetTypeInfo(typeof(T))

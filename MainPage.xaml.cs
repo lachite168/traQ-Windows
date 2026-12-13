@@ -13,6 +13,7 @@ public sealed partial class MainPage : Page
     private readonly DispatcherTimer _eventTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly Dictionary<Guid, string> _drafts = [];
     private readonly Dictionary<Guid, PendingAttachment> _attachments = [];
+    private readonly Dictionary<Guid, UserIcon> _icons = [];
     private readonly HashSet<Guid> _pendingMessages = [];
     private readonly ChatDialogs _dialogs;
 
@@ -42,6 +43,7 @@ public sealed partial class MainPage : Page
         _dialogs = new ChatDialogs(() => XamlRoot);
         _syncTimer.Tick += SyncTimer_Tick;
         _eventTimer.Tick += EventTimer_Tick;
+        Sidebar.GetUserIcon = GetUserIcon;
         SignInView.SignInRequested += async () => await SignInAsync();
         Sidebar.ConversationInvoked += async conversation => await OpenConversationAsync(conversation);
         Sidebar.NewDirectRequested += async () => await NewDirectAsync();
@@ -110,6 +112,7 @@ public sealed partial class MainPage : Page
             SignInView.Visibility = Visibility.Collapsed;
             Workspace.Visibility = Visibility.Visible;
             AccountPicture.DisplayName = _me.Label;
+            GetUserIcon(_me.Id)?.Bind(AccountPicture);
             ToolTipService.SetToolTip(AccountButton, $"@{_me.Name} · {server.Host}");
             ConnectionText.Text = "接続中";
             Sidebar.SetDirectory(_directory);
@@ -212,6 +215,8 @@ public sealed partial class MainPage : Page
         _pendingMessages.Clear();
         _drafts.Clear();
         _attachments.Clear();
+        AccountPicture.ClearValue(PersonPicture.ProfilePictureProperty);
+        _icons.Clear();
         _stamps.Clear();
         _users.Clear();
         _unread.Clear();
@@ -240,7 +245,21 @@ public sealed partial class MainPage : Page
     private void UpdateWatchedChannel() =>
         _live?.Watch(_windowActive && _timeline is { Historical: false } view ? view.ChannelId : null);
 
-    private MessageRow Row(Message message) => new(message, _users, _stamps);
+    private UserIcon? GetUserIcon(Guid id)
+    {
+        if (id == Guid.Empty || _client is not { } client || _session is not { } session)
+        {
+            return null;
+        }
+        if (!_icons.TryGetValue(id, out var icon))
+        {
+            icon = new UserIcon(client, id, session.Token);
+            _icons.Add(id, icon);
+        }
+        return icon;
+    }
+
+    private MessageRow Row(Message message) => new(message, _users, _stamps, GetUserIcon(message.UserId));
     private void Notice(string message, InfoBarSeverity severity = InfoBarSeverity.Error)
     {
         WorkspaceNotice.Severity = severity;
