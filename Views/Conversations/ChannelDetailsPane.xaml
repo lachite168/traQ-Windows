@@ -37,6 +37,15 @@
                         <TextBlock x:Name="Topic" TextWrapping="Wrap" IsTextSelectionEnabled="True"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
+                    <StackPanel Spacing="6">
+                        <ToggleButton x:Name="StarButton" Content="お気に入り" Click="Star_Click" />
+                        <ComboBox x:Name="Subscription" Header="チャンネルの通知" HorizontalAlignment="Stretch"
+                                  SelectionChanged="Subscription_Changed">
+                            <ComboBoxItem Content="購読しない" />
+                            <ComboBoxItem Content="未読を管理" />
+                            <ComboBoxItem Content="未読を管理して通知" />
+                        </ComboBox>
+                    </StackPanel>
                     <StackPanel x:Name="ChildrenSection" Spacing="6" Visibility="Collapsed">
                         <TextBlock Text="子チャンネル" FontWeight="SemiBold" />
                         <ItemsControl x:Name="ChildList">

@@ -27,10 +27,13 @@ public sealed class ChannelPinRow
 
 public sealed partial class ChannelDetailsPane : UserControl
 {
+    private bool _settingPreferences;
     internal event Action? RefreshRequested;
     internal event Action? CloseRequested;
     internal event Action<Guid>? ChildRequested;
     internal event Action<Message>? PinRequested;
+    internal event Action<bool>? StarRequested;
+    internal event Action<int>? SubscriptionRequested;
 
     public ChannelDetailsPane() => InitializeComponent();
 
@@ -46,6 +49,16 @@ public sealed partial class ChannelDetailsPane : UserControl
     {
         SetViewers([], "読み込み中…");
         SetPins([], "読み込み中…");
+    }
+
+    internal void SetPreferences(bool canStar, bool starred, bool canSubscribe, int level)
+    {
+        _settingPreferences = true;
+        StarButton.IsEnabled = canStar;
+        StarButton.IsChecked = starred;
+        Subscription.IsEnabled = canSubscribe;
+        Subscription.SelectedIndex = level is >= 0 and <= 2 ? level : 0;
+        _settingPreferences = false;
     }
 
     internal void SetViewers(ChannelViewerRow[] viewers, string? status = null)
@@ -70,6 +83,14 @@ public sealed partial class ChannelDetailsPane : UserControl
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke();
     private void Close_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
+    private void Star_Click(object sender, RoutedEventArgs e) => StarRequested?.Invoke(StarButton.IsChecked == true);
+    private void Subscription_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_settingPreferences && Subscription is { SelectedIndex: >= 0 } combo)
+        {
+            SubscriptionRequested?.Invoke(combo.SelectedIndex);
+        }
+    }
 
     private void Child_Click(object sender, RoutedEventArgs e)
     {

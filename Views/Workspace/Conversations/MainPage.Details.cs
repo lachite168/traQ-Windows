@@ -52,6 +52,7 @@ public sealed partial class MainPage
         }
 
         UpdateChannelDetailsHeader(timeline.Conversation);
+        UpdateChannelPreferences();
         ChannelDetails.ResetActivity();
         var wasOpen = ConversationLayout.IsPaneOpen;
         ApplyDetailsLayout();

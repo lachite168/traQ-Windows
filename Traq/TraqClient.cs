@@ -58,6 +58,32 @@ internal sealed class TraqClient : IDisposable
         GetAsync<DirectChannel>($"users/{user}/dm-channel", token);
     public Task<UnreadChannel[]> GetUnreadAsync(CancellationToken token) =>
         GetAsync<UnreadChannel[]>("users/me/unread", token);
+    public Task<Guid[]> GetStarsAsync(CancellationToken token) => GetAsync<Guid[]>("users/me/stars", token);
+    public Task SetStarAsync(Guid channel, bool starred, CancellationToken token) => starred
+        ? SendAsync(HttpMethod.Post, "users/me/stars", Json(new StarRequest(channel)), token)
+        : SendAsync(HttpMethod.Delete, $"users/me/stars/{channel}", body: null, token);
+    public Task<ChannelSubscription[]> GetSubscriptionsAsync(CancellationToken token) =>
+        GetAsync<ChannelSubscription[]>("users/me/subscriptions", token);
+    public Task SetSubscriptionAsync(Guid channel, int level, CancellationToken token) =>
+        SendAsync(HttpMethod.Put, $"users/me/subscriptions/{channel}", Json(new SubscriptionRequest(level)), token);
+    public Task<Message[]> GetActivityAsync(bool subscriptionsOnly, bool perChannel, CancellationToken token) =>
+        GetAsync<Message[]>($"activity/timeline?limit=50&all={(subscriptionsOnly ? "false" : "true")}&per_channel={(perChannel ? "true" : "false")}", token);
+    public Task<ClipFolder[]> GetClipFoldersAsync(CancellationToken token) => GetAsync<ClipFolder[]>("clip-folders", token);
+    public async Task<ClipFolder> CreateClipFolderAsync(string name, CancellationToken token)
+    {
+        using var response = await SendRequestAsync(HttpMethod.Post, "clip-folders",
+            Json(new ClipFolderRequest(name, "")), token);
+        return await ReadAsync<ClipFolder>(response, token);
+    }
+    public Task AddClipAsync(Guid folder, Guid message, CancellationToken token) =>
+        SendAsync(HttpMethod.Post, $"clip-folders/{folder}/messages", Json(new ClipMessageRequest(message)), token);
+    public async Task<ClipPage> GetClipsAsync(Guid folder, int offset, CancellationToken token)
+    {
+        var path = FormattableString.Invariant($"clip-folders/{folder}/messages?limit={PageSize}&offset={offset}&order=desc");
+        using var response = await SendRequestAsync(HttpMethod.Get, path, body: null, token);
+        var clips = await ReadAsync<ClippedMessage[]>(response, token);
+        return new ClipPage(clips, HasMore(response, clips.Length));
+    }
     public Task<ChannelViewer[]> GetChannelViewersAsync(Guid id, CancellationToken token) =>
         GetAsync<ChannelViewer[]>($"channels/{id}/viewers", token);
     public Task<ChannelPin[]> GetChannelPinsAsync(Guid id, CancellationToken token) =>
@@ -90,11 +116,13 @@ internal sealed class TraqClient : IDisposable
 
         using var response = await SendRequestAsync(HttpMethod.Get, path, body: null, token);
         var messages = await ReadAsync<Message[]>(response, token);
-        var hasMore = response.Headers.TryGetValues("X-TRAQ-MORE", out var values)
-            ? string.Equals(values.FirstOrDefault(), "true", StringComparison.OrdinalIgnoreCase)
-            : messages.Length == PageSize;
-        return new MessagePage(messages, hasMore);
+        return new MessagePage(messages, HasMore(response, messages.Length));
     }
+
+    private static bool HasMore(HttpResponseMessage response, int count) =>
+        response.Headers.TryGetValues("X-TRAQ-MORE", out var values)
+            ? string.Equals(values.FirstOrDefault(), "true", StringComparison.OrdinalIgnoreCase)
+            : count == PageSize;
 
     public async Task<Message> PostMessageAsync(Guid id, bool direct, string content, CancellationToken token)
     {

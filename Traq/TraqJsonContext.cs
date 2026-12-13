@@ -8,6 +8,10 @@ internal sealed record WriteMessageRequest(
     string Content, bool Embed,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Nonce = null);
 internal sealed record AddStampRequest(int Count);
+internal sealed record StarRequest(Guid ChannelId);
+internal sealed record SubscriptionRequest(int Level);
+internal sealed record ClipFolderRequest(string Name, string Description);
+internal sealed record ClipMessageRequest(Guid MessageId);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(SignInRequest))]
@@ -18,6 +22,15 @@ internal sealed record AddStampRequest(int Count);
 [JsonSerializable(typeof(ChannelCatalog))]
 [JsonSerializable(typeof(DirectChannel))]
 [JsonSerializable(typeof(UnreadChannel[]))]
+[JsonSerializable(typeof(Guid[]))]
+[JsonSerializable(typeof(ChannelSubscription[]))]
+[JsonSerializable(typeof(StarRequest))]
+[JsonSerializable(typeof(SubscriptionRequest))]
+[JsonSerializable(typeof(ClipFolder))]
+[JsonSerializable(typeof(ClipFolder[]))]
+[JsonSerializable(typeof(ClippedMessage[]))]
+[JsonSerializable(typeof(ClipFolderRequest))]
+[JsonSerializable(typeof(ClipMessageRequest))]
 [JsonSerializable(typeof(ChannelViewer[]))]
 [JsonSerializable(typeof(ChannelPin[]))]
 [JsonSerializable(typeof(Stamp[]))]

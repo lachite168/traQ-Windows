@@ -2,7 +2,7 @@ namespace TraQ.Windows.Traq;
 
 internal sealed record Conversation(
     Guid Key, Guid? ChannelId, Guid? ParentId, string Name, string Path, string Topic,
-    bool IsDirect, bool Archived);
+    bool IsDirect, bool Archived, bool Forced = false);
 
 internal sealed class ChannelDirectory
 {
@@ -17,7 +17,7 @@ internal sealed class ChannelDirectory
         var channels = catalog.Public.ToDictionary(channel => channel.Id);
         _public = channels.Values.ToDictionary(channel => channel.Id, channel => new Conversation(
             channel.Id, channel.Id, channel.ParentId, channel.Name, GetPath(channel, channels),
-            channel.Topic, false, channel.Archived));
+            channel.Topic, false, channel.Archived, channel.Force));
         _direct = (catalog.Dm ?? []).ToDictionary(channel => channel.UserId, channel =>
             CreateDirect(channel.UserId, channel.Id, users.GetValueOrDefault(channel.UserId)));
     }

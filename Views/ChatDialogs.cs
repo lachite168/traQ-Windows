@@ -10,9 +10,25 @@ internal sealed class ChatDialogs(Func<XamlRoot?> root)
 {
     private bool _open;
 
-    public Task<User?> PickUserAsync(IEnumerable<User> users) => PickAsync(
-        "新しい DM", "表示名または traQ ID", "会話を開く", users,
-        user => $"{user.Label}  (@{user.Name})");
+    public Task<ClipFolder?> PickClipFolderAsync(IEnumerable<ClipFolder> folders) => PickAsync(
+        "保存先のクリップフォルダ", "フォルダ名", "保存", folders,
+        folder => string.IsNullOrWhiteSpace(folder.Description) ? folder.Name : $"{folder.Name} · {folder.Description}");
+
+    public async Task<string?> NameClipFolderAsync()
+    {
+        var name = new TextBox { Header = "フォルダ名", MaxLength = 30 };
+        var dialog = new ContentDialog
+        {
+            Title = "クリップフォルダを作成",
+            Content = name,
+            PrimaryButtonText = "作成",
+            CloseButtonText = "キャンセル",
+            DefaultButton = ContentDialogButton.Primary,
+            IsPrimaryButtonEnabled = false
+        };
+        name.TextChanged += (_, _) => dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(name.Text);
+        return await ShowAsync(dialog) == ContentDialogResult.Primary ? name.Text.Trim() : null;
+    }
 
     public Task<Stamp?> PickStampAsync(IEnumerable<Stamp> stamps) => PickAsync(
         "スタンプを選ぶ", "スタンプ名", "押す", stamps, stamp => $":{stamp.Name}:");
