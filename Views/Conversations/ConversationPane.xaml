@@ -23,14 +23,18 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <PersonPicture x:Name="PeerPicture" Width="32" Height="32"
-                                       VerticalAlignment="Center" Visibility="Collapsed" />
+                        <Button x:Name="PeerProfile" Style="{StaticResource ProfileIconButtonStyle}"
+                                VerticalAlignment="Center" Visibility="Collapsed" Click="Profile_Click"
+                                AutomationProperties.Name="相手のプロフィールを表示">
+                            <PersonPicture x:Name="PeerPicture" Width="32" Height="32" />
+                        </Button>
                         <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock x:Name="ConversationTitle" TextTrimming="CharacterEllipsis"
                                        Style="{StaticResource SubtitleTextBlockStyle}" />
@@ -51,6 +55,39 @@
                                   AutomationProperties.Name="チャンネル情報" ToolTipService.ToolTip="チャンネル情報">
                         <FontIcon FontSize="16" Glyph="&#xE946;" />
                     </ToggleButton>
+                    <StackPanel x:Name="ChannelActions" Grid.Column="4" Orientation="Horizontal" Spacing="4">
+                        <Button x:Name="QallButton" AutomationProperties.Name="Qall" ToolTipService.ToolTip="Qall">
+                            <FontIcon FontSize="16" Glyph="&#xE717;" />
+                            <Button.Flyout>
+                                <Flyout Opened="QallFlyout_Opened">
+                                    <StackPanel Spacing="8" MinWidth="200">
+                                        <TextBlock Text="Qall" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                        <TextBlock x:Name="QallStatus" TextWrapping="Wrap" MaxWidth="260" />
+                                        <TextBlock x:Name="QallParticipants" TextWrapping="Wrap" MaxWidth="260" Visibility="Collapsed" />
+                                        <Button Content="Web 版でチャンネルを開く" Click="WebQall_Click" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button x:Name="NotificationButton" IsEnabled="False" AutomationProperties.Name="チャンネルの通知"
+                                ToolTipService.ToolTip="チャンネルの通知">
+                            <FontIcon x:Name="NotificationIcon" FontSize="16" Glyph="&#xEA8F;" />
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <RadioMenuFlyoutItem x:Name="NoSubscription" GroupName="ChannelSubscription"
+                                                         Text="購読しない" Tag="0" Click="Notification_Click" />
+                                    <RadioMenuFlyoutItem x:Name="UnreadSubscription" GroupName="ChannelSubscription"
+                                                         Text="未読を管理" Tag="1" Click="Notification_Click" />
+                                    <RadioMenuFlyoutItem x:Name="NotifySubscription" GroupName="ChannelSubscription"
+                                                         Text="未読を管理して通知" Tag="2" Click="Notification_Click" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <ToggleButton x:Name="FavoriteButton" Click="Favorite_Click" IsEnabled="False"
+                                      AutomationProperties.Name="お気に入り" ToolTipService.ToolTip="お気に入り">
+                            <FontIcon x:Name="FavoriteIcon" FontSize="16" Glyph="&#xE734;" />
+                        </ToggleButton>
+                    </StackPanel>
                 </Grid>
 
                 <Grid Grid.Row="1">
@@ -86,9 +123,13 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <PersonPicture Width="32" Height="32" VerticalAlignment="Top"
-                                                   DisplayName="{x:Bind Author}"
-                                                   ProfilePicture="{x:Bind Icon.Image, Mode=OneWay}" />
+                                    <Button Style="{StaticResource ProfileIconButtonStyle}" VerticalAlignment="Top"
+                                            Tag="{x:Bind AuthorId}" Click="Profile_Click"
+                                            AutomationProperties.Name="{x:Bind ProfileLabel}"
+                                            ToolTipService.ToolTip="{x:Bind ProfileLabel}">
+                                        <PersonPicture Width="32" Height="32" DisplayName="{x:Bind Author}"
+                                                       ProfilePicture="{x:Bind Icon.Image, Mode=OneWay}" />
+                                    </Button>
                                     <StackPanel Grid.Column="1" Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock Text="{x:Bind Author}" FontWeight="SemiBold" />

@@ -7,11 +7,12 @@ namespace TraQ.Windows.Views;
 internal enum SidebarTab { Home, Channels, Activity, Users, Clips }
 
 public sealed record ChannelTreeLabel(string Text, string AutomationId, string? DisplayName = null,
-    UserIcon? Icon = null, string Detail = "")
+    UserIcon? Icon = null, string Detail = "", Guid? UserId = null)
 {
     public Visibility IconVisibility => DisplayName is null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility DetailVisibility => Detail.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string AccessibleName => Detail.Length == 0 ? Text : $"{Text}　{Detail}";
+    public string ProfileLabel => $"{DisplayName} のプロフィールを表示";
 }
 
 public sealed partial class ChannelSidebar : UserControl
@@ -43,6 +44,7 @@ public sealed partial class ChannelSidebar : UserControl
     internal event Action<SidebarTab, bool>? TabRequested;
     internal event Action<Guid, int>? ClipsRequested;
     internal event Action? CreateFolderRequested;
+    internal event Action<Guid>? ProfileRequested;
     internal Func<Guid, UserIcon?>? GetUserIcon { get; set; }
 
     internal SidebarTab Tab => Navigation?.SelectedItem?.Name switch
@@ -224,6 +226,10 @@ public sealed partial class ChannelSidebar : UserControl
         Rebuild();
     }
     private void CreateFolder_Click(object sender, RoutedEventArgs e) => CreateFolderRequested?.Invoke();
+    private void Profile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Guid id }) ProfileRequested?.Invoke(id);
+    }
     private void MoreClips_Click(object sender, RoutedEventArgs e)
     {
         if (FolderId is Guid id && _moreClips) ClipsRequested?.Invoke(id, _clipOffset);

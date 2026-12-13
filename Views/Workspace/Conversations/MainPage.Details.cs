@@ -7,15 +7,15 @@ namespace TraQ.Windows;
 
 public sealed partial class MainPage
 {
-    private bool? _detailsPreference;
+    private bool _detailsOpen;
     private Timeline? _loadingDetails;
 
     private bool WantsChannelDetails => _timeline is { Conversation.IsDirect: false }
-        && (_detailsPreference ?? ConversationLayout.ActualWidth >= 780);
+        && _detailsOpen;
 
     private void SetDetailsOpen(bool open)
     {
-        _detailsPreference = open;
+        _detailsOpen = open;
         ApplyDetailsLayout();
     }
 
@@ -102,7 +102,7 @@ public sealed partial class MainPage
                 if (IsCurrent(client, timeline))
                 {
                     var rows = viewers.Where(viewer => viewer.State != "none").DistinctBy(viewer => viewer.UserId)
-                        .Select(viewer => new ChannelViewerRow(
+                        .Select(viewer => new ChannelViewerRow(viewer.UserId,
                             _users.GetValueOrDefault(viewer.UserId)?.Label ?? "不明なユーザー",
                             viewer.State == "editing" ? "入力中" : "",
                             GetUserIcon(viewer.UserId)))

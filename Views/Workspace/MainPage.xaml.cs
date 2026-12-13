@@ -50,6 +50,7 @@ public sealed partial class MainPage : Page
         Sidebar.TabRequested += async (tab, refresh) => await RefreshSidebarTabAsync(tab, refresh);
         Sidebar.ClipsRequested += async (folder, offset) => await LoadClipsAsync(folder, offset);
         Sidebar.CreateFolderRequested += async () => await CreateClipFolderAsync();
+        Sidebar.ProfileRequested += async id => await ShowUserProfileAsync(id);
         ConversationView.SendRequested += async () => await SendAsync();
         ConversationView.RefreshRequested += async () => await RefreshAsync();
         ConversationView.OlderRequested += async () => await LoadOlderAsync();
@@ -61,12 +62,17 @@ public sealed partial class MainPage : Page
         ConversationView.AddReactionRequested += async row => await AddReactionAsync(row);
         ConversationView.ReactionRequested += async reaction => await ToggleReactionAsync(reaction);
         ConversationView.DetailsRequested += SetDetailsOpen;
+        ConversationView.ProfileRequested += async id => await ShowUserProfileAsync(id);
+        ConversationView.QallRequested += async () => await RefreshQallAsync();
+        ConversationView.FavoriteRequested += async starred => await SetChannelPreferenceAsync(starred, null);
+        ConversationView.SubscriptionRequested += async level => await SetChannelPreferenceAsync(null, level);
         ChannelDetails.CloseRequested += () => SetDetailsOpen(false);
         ChannelDetails.RefreshRequested += async () => await RefreshChannelDetailsAsync();
         ChannelDetails.ChildRequested += async id => await OpenDetailChildAsync(id);
         ChannelDetails.PinRequested += async message => await OpenDetailPinAsync(message);
         ChannelDetails.StarRequested += async starred => await SetChannelPreferenceAsync(starred, null);
         ChannelDetails.SubscriptionRequested += async level => await SetChannelPreferenceAsync(null, level);
+        ChannelDetails.ProfileRequested += async id => await ShowUserProfileAsync(id);
     }
 
     internal void SetWindowActive(bool active)

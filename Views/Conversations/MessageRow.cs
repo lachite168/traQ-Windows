@@ -14,6 +14,8 @@ public sealed class MessageRow
     internal Message Data { get; }
     internal IReadOnlyList<FileReference> Files { get; }
     public string Author { get; }
+    public Guid AuthorId => Data.UserId;
+    public string ProfileLabel => $"{Author} のプロフィールを表示";
     public UserIcon? Icon { get; }
     public string Time { get; }
     public string Body { get; }

@@ -52,6 +52,9 @@ internal sealed class TraqClient : IDisposable
 
     public Task<User> GetMeAsync(CancellationToken token) => GetAsync<User>("users/me", token);
     public Task<User[]> GetUsersAsync(CancellationToken token) => GetAsync<User[]>("users", token);
+    public Task<UserProfile> GetUserProfileAsync(Guid id, CancellationToken token) =>
+        GetAsync<UserProfile>($"users/{id}", token);
+    public Task<UserGroup[]> GetUserGroupsAsync(CancellationToken token) => GetAsync<UserGroup[]>("groups", token);
     public Task<ChannelCatalog> GetChannelsAsync(CancellationToken token) =>
         GetAsync<ChannelCatalog>("channels?include-dm=true", token);
     public Task<DirectChannel> GetDirectChannelAsync(Guid user, CancellationToken token) =>
@@ -86,6 +89,7 @@ internal sealed class TraqClient : IDisposable
     }
     public Task<ChannelViewer[]> GetChannelViewersAsync(Guid id, CancellationToken token) =>
         GetAsync<ChannelViewer[]>($"channels/{id}/viewers", token);
+    public Task<QallRoom[]> GetQallRoomsAsync(CancellationToken token) => GetAsync<QallRoom[]>("qall/rooms", token);
     public Task<ChannelPin[]> GetChannelPinsAsync(Guid id, CancellationToken token) =>
         GetAsync<ChannelPin[]>($"channels/{id}/pins", token);
     public Task<Stamp[]> GetStampsAsync(CancellationToken token) => GetAsync<Stamp[]>("stamps", token);

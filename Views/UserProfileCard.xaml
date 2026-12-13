@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="TraQ.Windows.Views.UserProfileCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer MaxHeight="430" HorizontalScrollMode="Disabled">
+        <StackPanel Spacing="16" Padding="0,0,8,2">
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <PersonPicture x:Name="Avatar" Width="60" Height="60" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="DisplayName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="Handle" IsTextSelectionEnabled="True"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Spacing="4">
+                <TextBlock Text="自己紹介" FontWeight="SemiBold" />
+                <TextBlock x:Name="Bio" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            </StackPanel>
+            <StackPanel x:Name="HomeSection" Spacing="4">
+                <TextBlock Text="ホームチャンネル" FontWeight="SemiBold" />
+                <TextBlock x:Name="HomePath" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="TagSection" Spacing="4">
+                <TextBlock Text="タグ" FontWeight="SemiBold" />
+                <TextBlock x:Name="Tags" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel x:Name="GroupSection" Spacing="4">
+                <TextBlock Text="所属グループ" FontWeight="SemiBold" />
+                <TextBlock x:Name="Groups" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

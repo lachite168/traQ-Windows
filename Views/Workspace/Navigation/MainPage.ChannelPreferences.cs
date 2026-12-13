@@ -15,8 +15,12 @@ public sealed partial class MainPage
     private void UpdateChannelPreferences()
     {
         var id = _timeline?.Conversation.Key ?? Guid.Empty;
-        ChannelDetails.SetPreferences(_starsLoaded && !_changingPreferences, _stars.Contains(id),
-            _subscriptionsLoaded && !_changingPreferences, _subscriptions.GetValueOrDefault(id));
+        var canStar = _starsLoaded && !_changingPreferences;
+        var canSubscribe = _subscriptionsLoaded && !_changingPreferences;
+        var starred = _stars.Contains(id);
+        var level = _subscriptions.GetValueOrDefault(id);
+        ChannelDetails.SetPreferences(canStar, starred, canSubscribe, level);
+        ConversationView.SetChannelPreferences(canStar, starred, canSubscribe, level);
     }
 
     private async Task SetChannelPreferenceAsync(bool? starred, int? level)

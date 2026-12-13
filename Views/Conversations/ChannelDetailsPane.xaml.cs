@@ -4,7 +4,10 @@ using TraQ.Windows.Traq;
 
 namespace TraQ.Windows.Views;
 
-public sealed record ChannelViewerRow(string Name, string State, UserIcon? Icon);
+public sealed record ChannelViewerRow(Guid Id, string Name, string State, UserIcon? Icon)
+{
+    public string ProfileLabel => $"{Name} のプロフィールを表示";
+}
 
 public sealed record ChannelChildRow(Guid Id, string Label);
 
@@ -34,6 +37,7 @@ public sealed partial class ChannelDetailsPane : UserControl
     internal event Action<Message>? PinRequested;
     internal event Action<bool>? StarRequested;
     internal event Action<int>? SubscriptionRequested;
+    internal event Action<Guid>? ProfileRequested;
 
     public ChannelDetailsPane() => InitializeComponent();
 
@@ -84,6 +88,10 @@ public sealed partial class ChannelDetailsPane : UserControl
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke();
     private void Close_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
     private void Star_Click(object sender, RoutedEventArgs e) => StarRequested?.Invoke(StarButton.IsChecked == true);
+    private void ViewerProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: ChannelViewerRow viewer }) ProfileRequested?.Invoke(viewer.Id);
+    }
     private void Subscription_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_settingPreferences && Subscription is { SelectedIndex: >= 0 } combo)

@@ -64,8 +64,11 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="local:ChannelViewerRow">
                                     <StackPanel Orientation="Horizontal" Margin="0,2" Spacing="7">
-                                        <PersonPicture Width="23" Height="23" DisplayName="{x:Bind Name}"
-                                                       ProfilePicture="{x:Bind Icon.Image, Mode=OneWay}" />
+                                        <Button Style="{StaticResource ProfileIconButtonStyle}" Click="ViewerProfile_Click"
+                                                AutomationProperties.Name="{x:Bind ProfileLabel}">
+                                            <PersonPicture Width="23" Height="23" DisplayName="{x:Bind Name}"
+                                                           ProfilePicture="{x:Bind Icon.Image, Mode=OneWay}" />
+                                        </Button>
                                         <TextBlock Text="{x:Bind Name}" VerticalAlignment="Center" />
                                         <TextBlock Text="{x:Bind State}" VerticalAlignment="Center"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"

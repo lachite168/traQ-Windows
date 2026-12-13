@@ -188,7 +188,8 @@ public sealed partial class ChannelSidebar
         }
         if (conversation.Archived) text += " · アーカイブ";
         var label = conversation.IsDirect
-            ? new ChannelTreeLabel(text, $"Direct-{conversation.Key}", conversation.Name, GetUserIcon?.Invoke(conversation.Key), detail)
+            ? new ChannelTreeLabel(text, $"Direct-{conversation.Key}", conversation.Name,
+                GetUserIcon?.Invoke(conversation.Key), detail, conversation.Key)
             : new ChannelTreeLabel(text, $"Channel-{conversation.Key}", Detail: detail);
         var node = new TreeViewNode { Content = label };
         _conversations.Add(node, conversation);

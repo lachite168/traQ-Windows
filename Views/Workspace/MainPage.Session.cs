@@ -164,7 +164,8 @@ public sealed partial class MainPage
         Sidebar.Reset();
         ResetSidebarNavigation();
         ConversationView.Reset();
-        _detailsPreference = null;
+        _detailsOpen = false;
+        _openingProfile = false;
         ApplyDetailsLayout();
         MessageSearch.Text = "";
         WorkspaceNotice.IsOpen = false;

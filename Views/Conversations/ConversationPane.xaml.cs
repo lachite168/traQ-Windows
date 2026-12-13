@@ -24,6 +24,10 @@ public sealed partial class ConversationPane : UserControl
     internal event Action? AttachRequested;
     internal event Action? RemoveAttachmentRequested;
     internal event Action<bool>? DetailsRequested;
+    internal event Action<Guid>? ProfileRequested;
+    internal event Action? QallRequested;
+    internal event Action<bool>? FavoriteRequested;
+    internal event Action<int>? SubscriptionRequested;
     internal event Action<Button, MessageRow>? MessageMenuRequested;
     internal event Action<MessageRow>? AddReactionRequested;
     internal event Action<MessageReaction>? ReactionRequested;
@@ -46,13 +50,15 @@ public sealed partial class ConversationPane : UserControl
         ConversationTopic.Text = conversation.Topic;
         ConversationTopic.Visibility = string.IsNullOrWhiteSpace(conversation.Topic) ? Visibility.Collapsed : Visibility.Visible;
         PeerPicture.ClearValue(PersonPicture.ProfilePictureProperty);
-        PeerPicture.Visibility = conversation.IsDirect ? Visibility.Visible : Visibility.Collapsed;
+        PeerProfile.Visibility = conversation.IsDirect ? Visibility.Visible : Visibility.Collapsed;
+        PeerProfile.Tag = conversation.IsDirect ? conversation.Key : null;
         if (conversation.IsDirect)
         {
             PeerPicture.DisplayName = conversation.Name;
             peerIcon?.Bind(PeerPicture);
         }
         ChannelDetailsButton.Visibility = conversation.IsDirect ? Visibility.Collapsed : Visibility.Visible;
+        ChannelActions.Visibility = conversation.IsDirect ? Visibility.Collapsed : Visibility.Visible;
         ConversationView.Visibility = Visibility.Visible;
         NoConversation.Visibility = Visibility.Collapsed;
         OpenWebButton.Visibility = conversation.IsDirect ? Visibility.Collapsed : Visibility.Visible;
@@ -75,6 +81,25 @@ public sealed partial class ConversationPane : UserControl
     internal void SetLoadingError() => TimelineHint.Text = "履歴を読み込めませんでした。";
 
     internal void SetDetailsOpen(bool open) => ChannelDetailsButton.IsChecked = open;
+
+    internal void SetChannelPreferences(bool canStar, bool starred, bool canSubscribe, int level)
+    {
+        FavoriteButton.IsEnabled = canStar;
+        FavoriteButton.IsChecked = starred;
+        FavoriteIcon.Glyph = starred ? "\uE735" : "\uE734";
+        NotificationButton.IsEnabled = canSubscribe;
+        NotificationIcon.Glyph = level == 2 ? "\uE7ED" : "\uEA8F";
+        NoSubscription.IsChecked = level == 0;
+        UnreadSubscription.IsChecked = level == 1;
+        NotifySubscription.IsChecked = level == 2;
+    }
+
+    internal void SetQallStatus(string status, string participants = "")
+    {
+        QallStatus.Text = status;
+        QallParticipants.Text = participants;
+        QallParticipants.Visibility = participants.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     internal void SetAttachment(string? label)
     {
@@ -175,6 +200,26 @@ public sealed partial class ConversationPane : UserControl
     private void Attach_Click(object sender, RoutedEventArgs e) => AttachRequested?.Invoke();
     private void RemoveAttachment_Click(object sender, RoutedEventArgs e) => RemoveAttachmentRequested?.Invoke();
     private void Details_Click(object sender, RoutedEventArgs e) => DetailsRequested?.Invoke(ChannelDetailsButton.IsChecked == true);
+    private void QallFlyout_Opened(object sender, object e) => QallRequested?.Invoke();
+    private void Favorite_Click(object sender, RoutedEventArgs e) => FavoriteRequested?.Invoke(FavoriteButton.IsChecked == true);
+    private void WebQall_Click(object sender, RoutedEventArgs e)
+    {
+        QallButton.Flyout.Hide();
+        OpenWebRequested?.Invoke();
+    }
+
+    private void Notification_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem { Tag: string value } && int.TryParse(value, out var level))
+        {
+            SubscriptionRequested?.Invoke(level);
+        }
+    }
+
+    private void Profile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Guid id }) ProfileRequested?.Invoke(id);
+    }
 
     private void AddReaction_Click(object sender, RoutedEventArgs e)
     {

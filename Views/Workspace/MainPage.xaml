@@ -31,14 +31,20 @@
                                 QuerySubmitted="MessageSearch_QuerySubmitted" />
                 <TextBlock x:Name="ConnectionText" Grid.Column="2" VerticalAlignment="Center"
                            Style="{StaticResource CaptionTextBlockStyle}" />
-                <Button x:Name="AccountButton" Grid.Column="3" AutomationProperties.Name="アカウント">
-                    <PersonPicture x:Name="AccountPicture" Width="25" Height="25" />
-                    <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuFlyoutItem Text="ログアウト" Click="SignOut_Click" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="3">
+                    <Button x:Name="AccountButton" Style="{StaticResource ProfileIconButtonStyle}"
+                            Click="AccountProfile_Click" VerticalAlignment="Center"
+                            AutomationProperties.Name="自分のプロフィールを表示">
+                        <PersonPicture x:Name="AccountPicture" Width="28" Height="28" />
+                    </Button>
+                    <DropDownButton AutomationProperties.Name="アカウントメニュー">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="ログアウト" Click="SignOut_Click" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </StackPanel>
             </Grid>
 
             <Grid Grid.Row="1" Margin="12,0,12,8">

@@ -10,6 +10,21 @@ internal sealed class ChatDialogs(Func<XamlRoot?> root)
 {
     private bool _open;
 
+    public Task<ContentDialogResult> ShowProfileAsync(UserProfile profile, UserIcon? icon,
+        string? homePath, string groups, bool canOpenDirect)
+    {
+        var card = new UserProfileCard();
+        card.Show(profile, icon, homePath, groups);
+        return ShowAsync(new ContentDialog
+        {
+            Title = "プロフィール",
+            Content = card,
+            PrimaryButtonText = canOpenDirect ? "DM を開く" : "",
+            SecondaryButtonText = homePath is null ? "" : "ホームチャンネルを開く",
+            CloseButtonText = "閉じる"
+        });
+    }
+
     public Task<ClipFolder?> PickClipFolderAsync(IEnumerable<ClipFolder> folders) => PickAsync(
         "保存先のクリップフォルダ", "フォルダ名", "保存", folders,
         folder => string.IsNullOrWhiteSpace(folder.Description) ? folder.Name : $"{folder.Name} · {folder.Description}");

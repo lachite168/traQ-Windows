@@ -55,10 +55,14 @@
                         <TreeViewItem AutomationProperties.Name="{x:Bind ((local:ChannelTreeLabel)Content).AccessibleName}"
                                       AutomationProperties.AutomationId="{x:Bind ((local:ChannelTreeLabel)Content).AutomationId}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <PersonPicture Width="22" Height="22"
-                                               Visibility="{x:Bind ((local:ChannelTreeLabel)Content).IconVisibility}"
-                                               DisplayName="{x:Bind ((local:ChannelTreeLabel)Content).DisplayName}"
-                                               ProfilePicture="{x:Bind ((local:ChannelTreeLabel)Content).Icon.Image, Mode=OneWay}" />
+                                <Button Style="{StaticResource ProfileIconButtonStyle}" Click="Profile_Click"
+                                        Tag="{x:Bind ((local:ChannelTreeLabel)Content).UserId}"
+                                        AutomationProperties.Name="{x:Bind ((local:ChannelTreeLabel)Content).ProfileLabel}"
+                                        Visibility="{x:Bind ((local:ChannelTreeLabel)Content).IconVisibility}">
+                                    <PersonPicture Width="22" Height="22"
+                                                   DisplayName="{x:Bind ((local:ChannelTreeLabel)Content).DisplayName}"
+                                                   ProfilePicture="{x:Bind ((local:ChannelTreeLabel)Content).Icon.Image, Mode=OneWay}" />
+                                </Button>
                                 <StackPanel>
                                     <TextBlock Text="{x:Bind ((local:ChannelTreeLabel)Content).Text}"
                                                MaxWidth="206" TextTrimming="CharacterEllipsis" />
