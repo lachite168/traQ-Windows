@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -31,6 +32,8 @@ public sealed partial class ConversationPane : UserControl
     internal event Action<Button, MessageRow>? MessageMenuRequested;
     internal event Action<MessageRow>? AddReactionRequested;
     internal event Action<MessageReaction>? ReactionRequested;
+    internal event Action<Guid>? QuoteRequested;
+    internal event Action<Guid>? ChannelRequested;
 
     public ConversationPane()
     {
@@ -44,7 +47,7 @@ public sealed partial class ConversationPane : UserControl
         set => Composer.Text = value;
     }
 
-    internal void Show(Timeline timeline, string draft, UserIcon? peerIcon)
+    internal void Show(Timeline timeline, string draft, UserIcon? peerIcon, IReadOnlyList<Conversation>? ancestry = null)
     {
         _timeline = timeline;
         _awaitingInitialScroll = !timeline.Historical;
@@ -53,6 +56,7 @@ public sealed partial class ConversationPane : UserControl
         MessageList.ItemsSource = timeline.Rows;
         Draft = draft;
         ConversationTitle.Text = conversation.IsDirect ? conversation.Name : conversation.Path;
+        BuildChannelBreadcrumb(conversation, ancestry);
         ConversationTopic.Text = conversation.Topic;
         ConversationTopic.Visibility = string.IsNullOrWhiteSpace(conversation.Topic) ? Visibility.Collapsed : Visibility.Visible;
         UserIcon.Unbind(PeerPicture);
@@ -79,6 +83,9 @@ public sealed partial class ConversationPane : UserControl
         UserIcon.Unbind(PeerPicture);
         Draft = "";
         ConversationView.Visibility = Visibility.Collapsed;
+        ChannelBreadcrumb.Children.Clear();
+        ChannelBreadcrumbScroll.Visibility = Visibility.Collapsed;
+        ConversationTitle.Visibility = Visibility.Visible;
         NoConversation.Visibility = Visibility.Visible;
         OlderProgress.IsActive = false;
         OlderProgress.Visibility = Visibility.Collapsed;
@@ -268,6 +275,98 @@ public sealed partial class ConversationPane : UserControl
         if (sender is Button { DataContext: MessageReaction reaction })
         {
             ReactionRequested?.Invoke(reaction);
+        }
+    }
+
+    private void BuildChannelBreadcrumb(Conversation conversation, IReadOnlyList<Conversation>? ancestry)
+    {
+        ChannelBreadcrumb.Children.Clear();
+        if (conversation.IsDirect || ancestry is null || ancestry.Count == 0)
+        {
+            ChannelBreadcrumbScroll.Visibility = Visibility.Collapsed;
+            ConversationTitle.Visibility = Visibility.Visible;
+            return;
+        }
+
+        ConversationTitle.Visibility = Visibility.Collapsed;
+        ChannelBreadcrumbScroll.Visibility = Visibility.Visible;
+
+        var subtitleStyle = Application.Current.Resources.TryGetValue("SubtitleTextBlockStyle", out var styleObj)
+            ? styleObj as Style
+            : null;
+        var secondaryBrush = Application.Current.Resources.TryGetValue("TextFillColorSecondaryBrush", out var brushObj)
+            ? brushObj as Brush
+            : null;
+        var buttonStyle = Application.Current.Resources.TryGetValue("ProfileIconButtonStyle", out var buttonStyleObj)
+            ? buttonStyleObj as Style
+            : null;
+
+        ChannelBreadcrumb.Children.Add(new TextBlock
+        {
+            Text = "#",
+            Style = subtitleStyle,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        for (var i = 0; i < ancestry.Count; i++)
+        {
+            var item = ancestry[i];
+            if (i > 0)
+            {
+                ChannelBreadcrumb.Children.Add(new TextBlock
+                {
+                    Text = "/",
+                    Style = subtitleStyle,
+                    Foreground = secondaryBrush,
+                    Margin = new Thickness(2, 0, 2, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+
+            var isCurrent = i == ancestry.Count - 1;
+            var label = new TextBlock
+            {
+                Text = item.Name,
+                Style = subtitleStyle,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            if (isCurrent)
+            {
+                ChannelBreadcrumb.Children.Add(label);
+            }
+            else
+            {
+                var button = new Button
+                {
+                    Style = buttonStyle,
+                    Padding = new Thickness(3, 1, 3, 1),
+                    CornerRadius = new CornerRadius(4),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Content = label,
+                    Tag = item.Key
+                };
+                AutomationProperties.SetName(button, $"{item.Path} へ移動");
+                ToolTipService.SetToolTip(button, $"{item.Path} へ移動");
+                button.Click += Breadcrumb_Click;
+                ChannelBreadcrumb.Children.Add(button);
+            }
+        }
+    }
+
+    private void Breadcrumb_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Guid id })
+        {
+            ChannelRequested?.Invoke(id);
+        }
+    }
+
+    private void QuoteOpen_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is HyperlinkButton { DataContext: QuotedMessage quote })
+        {
+            QuoteRequested?.Invoke(quote.MessageId);
         }
     }
 

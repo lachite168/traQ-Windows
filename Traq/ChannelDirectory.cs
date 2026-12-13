@@ -28,6 +28,25 @@ internal sealed class ChannelDirectory
     public Conversation? Find(Guid id) => _public.GetValueOrDefault(id)
         ?? _direct.Values.FirstOrDefault(conversation => conversation.ChannelId == id);
 
+    public IReadOnlyList<Conversation> GetAncestry(Conversation conversation)
+    {
+        if (conversation.IsDirect)
+        {
+            return [];
+        }
+
+        var chain = new Stack<Conversation>();
+        var visited = new HashSet<Guid>();
+        Conversation? current = conversation;
+        while (current is not null && visited.Add(current.Key))
+        {
+            chain.Push(current);
+            current = current.ParentId is Guid parent ? _public.GetValueOrDefault(parent) : null;
+        }
+
+        return chain.ToArray();
+    }
+
     private static Conversation CreateDirect(Guid id, Guid? channelId, User? user)
     {
         var name = user?.Label ?? "ユーザー";

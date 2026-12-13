@@ -32,7 +32,8 @@ public sealed partial class MainPage
         _pendingMessages.Clear();
         Sidebar.Select(conversation);
         ConversationView.Show(timeline, _drafts.GetValueOrDefault(conversation.Key) ?? "",
-            conversation.IsDirect ? GetUserIcon(conversation.Key) : null);
+            conversation.IsDirect ? GetUserIcon(conversation.Key) : null,
+            _directory?.GetAncestry(conversation));
         ConversationView.SetAttachment(_attachments.GetValueOrDefault(conversation.Key)?.Label);
         WorkspaceNotice.IsOpen = false;
         ConversationView.UpdateState(_sending);

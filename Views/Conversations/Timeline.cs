@@ -96,6 +96,7 @@ internal sealed class Timeline : IDisposable
                 return;
             }
             if (existing.Body != row.Body || existing.Time != row.Time || existing.Author != row.Author
+                || !existing.BodyParts.SequenceEqual(row.BodyParts)
                 || !existing.Reactions.SequenceEqual(row.Reactions) || existing.Data.Content != row.Data.Content
                 || existing.Data.Pinned != row.Data.Pinned
                 || !(existing.Data.Stamps ?? []).SequenceEqual(row.Data.Stamps ?? []))

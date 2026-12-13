@@ -9,13 +9,15 @@ public sealed partial class MainPage
 {
     private int _messageNavigation;
 
-    private async Task OpenSidebarMessageAsync(Message preview)
+    private Task OpenSidebarMessageAsync(Message preview) => OpenMessageByIdAsync(preview.Id);
+
+    private async Task OpenMessageByIdAsync(Guid messageId)
     {
         if (_client is not { } client || _session is not { } session) return;
         var request = ++_messageNavigation;
         try
         {
-            var message = await client.GetMessageAsync(preview.Id, session.Token);
+            var message = await client.GetMessageAsync(messageId, session.Token);
             if (_client != client || request != _messageNavigation) return;
             var conversation = await FindConversationAsync(client, message.ChannelId, session.Token);
             if (_client != client || request != _messageNavigation) return;

@@ -92,7 +92,8 @@ internal sealed class TraqClient : IDisposable
     public Task<QallRoom[]> GetQallRoomsAsync(CancellationToken token) => GetAsync<QallRoom[]>("qall/rooms", token);
     public Task<ChannelPin[]> GetChannelPinsAsync(Guid id, CancellationToken token) =>
         GetAsync<ChannelPin[]>($"channels/{id}/pins", token);
-    public Task<Stamp[]> GetStampsAsync(CancellationToken token) => GetAsync<Stamp[]>("stamps", token);
+    public Task<Stamp[]> GetStampsAsync(CancellationToken token) =>
+        GetAsync<Stamp[]>("stamps?include-unicode=true", token);
     public Task<TraqFile> GetFileAsync(Guid id, CancellationToken token) => GetAsync<TraqFile>($"files/{id}/meta", token);
     public Task<Message> GetMessageAsync(Guid id, CancellationToken token) =>
         GetAsync<Message>($"messages/{id}", token);
@@ -102,6 +103,16 @@ internal sealed class TraqClient : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
         using var response = await SendRequestAsync(HttpMethod.Get, $"users/{id}/icon", body: null,
+            timeout.Token, HttpCompletionOption.ResponseHeadersRead);
+        await response.Content.LoadIntoBufferAsync(8 * 1024 * 1024, timeout.Token);
+        return await response.Content.ReadAsByteArrayAsync(timeout.Token);
+    }
+
+    public async Task<byte[]> GetStampImageAsync(Guid id, CancellationToken token)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var response = await SendRequestAsync(HttpMethod.Get, $"stamps/{id}/image", body: null,
             timeout.Token, HttpCompletionOption.ResponseHeadersRead);
         await response.Content.LoadIntoBufferAsync(8 * 1024 * 1024, timeout.Token);
         return await response.Content.ReadAsByteArrayAsync(timeout.Token);

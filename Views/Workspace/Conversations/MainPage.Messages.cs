@@ -81,7 +81,7 @@ public sealed partial class MainPage
         }
 
         var stamps = _stamps.Values.OrderBy(stamp => stamp.Name, StringComparer.OrdinalIgnoreCase);
-        var selected = await _dialogs.PickStampAsync(stamps);
+        var selected = await _dialogs.PickStampAsync(stamps, GetStampImage);
         if (selected is not null)
         {
             await SetStampAsync(client, timeline, message.Id, selected.Id, add: true);

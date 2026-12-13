@@ -93,6 +93,12 @@ public sealed partial class MainPage
             if (_client == client)
             {
                 _stamps = stamps.ToDictionary(stamp => stamp.Id);
+                _stampsByName = stamps.GroupBy(stamp => stamp.Name, StringComparer.Ordinal)
+                    .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+                foreach (var quote in _quotedMessages.Values)
+                {
+                    quote.RefreshStamps();
+                }
                 if (_timeline is { } timeline)
                 {
                     foreach (var row in timeline.Rows.ToArray())
@@ -158,7 +164,10 @@ public sealed partial class MainPage
         _attachments.Clear();
         UserIcon.Unbind(AccountPicture);
         _icons.Clear();
+        _stampImages.Clear();
+        _quotedMessages.Clear();
         _stamps.Clear();
+        _stampsByName.Clear();
         _users.Clear();
         _unread.Clear();
         Sidebar.Reset();

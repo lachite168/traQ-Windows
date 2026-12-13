@@ -45,8 +45,28 @@ internal sealed class ChatDialogs(Func<XamlRoot?> root)
         return await ShowAsync(dialog) == ContentDialogResult.Primary ? name.Text.Trim() : null;
     }
 
-    public Task<Stamp?> PickStampAsync(IEnumerable<Stamp> stamps) => PickAsync(
-        "スタンプを選ぶ", "スタンプ名", "押す", stamps, stamp => $":{stamp.Name}:");
+    public async Task<Stamp?> PickStampAsync(IEnumerable<Stamp> stamps, Func<Guid, StampImage?> getStampImage)
+    {
+        var picker = new StampPickerView(stamps, getStampImage);
+        Stamp? activated = null;
+        var dialog = new ContentDialog
+        {
+            Title = "スタンプを選ぶ",
+            Content = picker,
+            PrimaryButtonText = "押す",
+            CloseButtonText = "キャンセル",
+            DefaultButton = ContentDialogButton.Primary,
+            IsPrimaryButtonEnabled = false
+        };
+        picker.SelectionChanged += selected => dialog.IsPrimaryButtonEnabled = selected is not null;
+        picker.StampActivated += stamp =>
+        {
+            activated = stamp;
+            dialog.Hide();
+        };
+        var result = await ShowAsync(dialog);
+        return activated ?? (result == ContentDialogResult.Primary ? picker.SelectedStamp : null);
+    }
 
     public Task<Message?> PickSearchResultAsync(SearchResults results, Func<Message, string> describe) => PickAsync(
         $"検索結果 · {results.TotalHits:N0} 件", null, "会話を開く", results.Hits, describe);

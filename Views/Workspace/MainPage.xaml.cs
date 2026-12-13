@@ -14,6 +14,8 @@ public sealed partial class MainPage : Page
     private readonly Dictionary<Guid, string> _drafts = [];
     private readonly Dictionary<Guid, PendingAttachment> _attachments = [];
     private readonly Dictionary<Guid, UserIcon> _icons = [];
+    private readonly Dictionary<Guid, StampImage> _stampImages = [];
+    private readonly Dictionary<Guid, QuotedMessage> _quotedMessages = [];
     private readonly HashSet<Guid> _pendingMessages = [];
     private readonly ChatDialogs _dialogs;
 
@@ -23,6 +25,7 @@ public sealed partial class MainPage : Page
     private User? _me;
     private Dictionary<Guid, User> _users = [];
     private Dictionary<Guid, Stamp> _stamps = [];
+    private Dictionary<string, Stamp> _stampsByName = new(StringComparer.Ordinal);
     private Dictionary<Guid, UnreadChannel> _unread = [];
     private ChannelDirectory? _directory;
     private Timeline? _timeline;
@@ -65,6 +68,14 @@ public sealed partial class MainPage : Page
         ConversationView.MessageMenuRequested += ShowMessageMenu;
         ConversationView.AddReactionRequested += async row => await AddReactionAsync(row);
         ConversationView.ReactionRequested += async reaction => await ToggleReactionAsync(reaction);
+        ConversationView.QuoteRequested += async id => await OpenMessageByIdAsync(id);
+        ConversationView.ChannelRequested += async id =>
+        {
+            if (_directory?.Find(id) is { } channel)
+            {
+                await OpenConversationAsync(channel);
+            }
+        };
         ConversationView.DetailsRequested += SetDetailsOpen;
         ConversationView.ProfileRequested += async id => await ShowUserProfileAsync(id);
         ConversationView.FavoriteRequested += async starred => await SetChannelPreferenceAsync(starred, null);
@@ -142,7 +153,47 @@ public sealed partial class MainPage : Page
         return icon;
     }
 
-    private MessageRow Row(Message message) => new(message, _users, _stamps, GetUserIcon(message.UserId), _me?.Id,
+    private StampImage? GetStampImage(Guid id)
+    {
+        if (id == Guid.Empty || _client is not { } client || _session is not { } session)
+        {
+            return null;
+        }
+        if (!_stampImages.TryGetValue(id, out var image))
+        {
+            image = new StampImage(client, id, session.Token);
+            _stampImages.Add(id, image);
+        }
+        return image;
+    }
+
+    private IReadOnlyList<MessageBodyPart> BuildBodyParts(string text) =>
+        MessageContent.TokenizeStamps(text, name => _stampsByName.GetValueOrDefault(name))
+            .Select(token => token.StampId is Guid id
+                ? new MessageBodyPart(token.Text, GetStampImage(id), token.StampSize)
+                : new MessageBodyPart(token.Text))
+            .ToArray();
+
+    private QuotedMessage? GetQuotedMessage(Guid id)
+    {
+        if (id == Guid.Empty || _client is not { } client || _session is not { } session)
+        {
+            return null;
+        }
+        if (!_quotedMessages.TryGetValue(id, out var quote))
+        {
+            quote = new QuotedMessage(id, client, session.Token,
+                userId => _users.GetValueOrDefault(userId),
+                GetUserIcon,
+                channelId => _directory?.Find(channelId)?.Path ?? "チャンネル",
+                BuildBodyParts);
+            _quotedMessages.Add(id, quote);
+        }
+        return quote;
+    }
+
+    private MessageRow Row(Message message) => new(message, _client?.Server, _users, _stamps,
+        BuildBodyParts, GetUserIcon(message.UserId), GetStampImage, GetQuotedMessage, _me?.Id,
         _timeline is { Conversation.Archived: false });
     private void Notice(string message, InfoBarSeverity severity = InfoBarSeverity.Error)
     {
